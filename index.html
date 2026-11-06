@@ -378,6 +378,8 @@ textarea.input{height:auto;min-height:76px;padding:8px 10px;line-height:1.5;resi
 .tbl.dq .dq-w{min-width:200px}
 .dq-f{max-width:80ch;color:var(--ink-2)}
 .dq-note{margin-top:12px}
+.dq-h3{font-size:14px;font-weight:600;margin:30px 0 10px}
+.dq-h3:first-of-type{margin-top:18px}
 .ver{display:inline-block;margin-left:8px;padding:0 7px;border-radius:6px;border:1px solid var(--line-2);font-size:12px;font-weight:500;color:var(--ink-3);vertical-align:3px}
 h1 .ver{font-size:13px;vertical-align:6px}
 .hint.draft{max-width:88ch;margin:-8px 0 2px}
@@ -1601,6 +1603,7 @@ const DQ_QFLAGS = D_ ? D_.DQ_QFLAGS : [];
 const DQ_GENES = D_ ? D_.DQ_GENES : [];
 const DQ_TW = D_ ? D_.DQ_TW : {};
 const DQ_NOTES = D_ && D_.DQ_NOTES ? D_.DQ_NOTES : {};
+const DQ_V2 = D_ && D_.DQ_V2 ? D_.DQ_V2 : null;
 
 /* Sequencing rules. gap: weeks that must sit between the two blocks. after: a must start after b ends. */
 const RULES = [
@@ -2734,6 +2737,22 @@ function vDetox() {
         <td>${RF.cell(f.src)}</td></tr>`))}${RF.list()}</section>
     <section class="sec"><div class="sec-h"><h2>Reading the markers</h2><p>Rules that change how to order and read these labs</p></div>
       ${tbl([['Rule'], ['Why', 'dq-w'], ['Sources']], DQ_LABRULES.map(x => `<tr><td><b>${esc(x.r)}</b></td><td class="dq-w">${esc(x.text)}</td><td>${RL.cell(x.src)}</td></tr>`))}${RL.list()}</section>
+    ${DQ_V2 ? `<section class="sec"><div class="sec-h"><h2>Where this should go next <span class="ver">v0.2 proposal</span></h2><p>For discussion, not built</p></div>
+      <p class="sub-note dq-note">v0.1 scores shortfalls and averages them. The research says that is the wrong shape. What follows is what the evidence actually supports.</p>
+      <h3 class="dq-h3">Why v0.1 is the wrong shape</h3>
+      ${tbl([['Problem'], ['', 'dq-w']], DQ_V2.problem.map(x => `<tr><td><b>${esc(x.h)}</b></td><td class="dq-w">${esc(x.t)}</td></tr>`))}
+      <h3 class="dq-h3">What an indicator must pass before it is allowed in</h3>
+      <p class="sub-note">Six questions, answerable before any outcome data exists. Most popular detox markers fail the last one.</p>
+      ${tbl([['Question'], ['What it means', 'dq-w']], DQ_V2.criteria.map(x => `<tr><td><b>${esc(x.c)}</b></td><td class="dq-w">${esc(x.t)}</td></tr>`))}
+      <h3 class="dq-h3">The five layers, best first</h3>
+      <div class="acc dq-acc">${DQ_V2.layers.map(L => `<details${L.n <= 2 ? ' open' : ''}><summary><span class="dq-s"><b>${L.n}. ${esc(L.name)}</b><small>${esc(L.t)}</small></span><span class="dq-n">${esc(L.status)}</span>${I.chev}</summary><div class="acc-b dq-b">
+        ${tbl([['Indicator'], ['Reads'], ['Note', 'dq-w']], L.rows.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td class="dq-w">${esc(r[2])}</td></tr>`))}
+      </div></details>`).join('')}</div>
+      <h3 class="dq-h3">How to weight it</h3>
+      ${tbl([['Rule'], ['Why', 'dq-w']], DQ_V2.weights.map(r => `<tr><td><b>${esc(r[0])}</b></td><td class="dq-w">${esc(r[1])}</td></tr>`))}
+      <h3 class="dq-h3">What it should output</h3>
+      ${tbl([['Rule'], ['Why', 'dq-w']], DQ_V2.output.map(r => `<tr><td><b>${esc(r[0])}</b></td><td class="dq-w">${esc(r[1])}</td></tr>`))}
+    </section>` : ''}
     <section class="sec"><div class="sec-h"><h2>Proposed v0.1 formula</h2><p>To decide</p></div><div class="dq-f">${DQ_FORMULA}</div></section>
   </div>`;
 }
