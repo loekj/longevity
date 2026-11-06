@@ -1649,8 +1649,9 @@ const DQ_FORMULA = `<h4>Rules the evidence forces</h4><ul class="ticks">
   <li><b>Weight the whole thing by sample trust.</b> Dilute urine, a running fast, or high-dose biotin can each move results more than any biology in the model.</li></ul>
 <h4>How v0.1 computes</h4><ul class="ticks">
   <li><b>Scale each input to 0 to 1.</b> Aristotle z-scores map by distance from the middle. Mosaic markers map by where they sit against the 75th and 95th percentile. SpectraCell maps as 0, 0.5 or 1 from its three-level call, never from the printed number.</li>
-  <li><b>Capacity per route (C).</b> Average the scaled shortfall of that route's capacity feature. Missing inputs are recorded as missing, not as zero.</li>
-  <li><b>Load per route (L).</b> Average the scaled load markers that the route actually clears. Unchanged-excretion markers are excluded by design.</li>
+  <li><b>Capacity per route (C).</b> Weighted average of that route's capacity inputs. Missing inputs are recorded as missing, not as zero. SpectraCell inputs carry half weight, because the method has no independent validation and disagreed with blood metabolomics on half the analytes both cover.</li>
+  <li><b>Load per route (L).</b> Halfway between the average and the single worst marker. A plain average lets five quiet markers bury one chemical sitting above the 95th percentile, which is the opposite of what a load measure should do. Unchanged-excretion markers are excluded by design.</li>
+  <li><b>A route only scores when its capacity is measured.</b> Load alone cannot say how well someone copes, and scoring it anyway would make a missing test look like good news.</li>
   <li><b>Route strain (S).</b> S = 0.45 C + 0.25 L + 0.30 C&times;L. The interaction carries the most weight of the three, because that is the part a single test cannot see.</li>
   <li><b>Detox quotient.</b> DQ = 100 &times; (0.85 &times; the route-weighted average of 1 &minus; S, + 0.15 &times; (1 &minus; osteopath score &divide; 10)). Higher is better.</li>
   <li><b>Report confidence alongside it.</b> How many routes had enough inputs, how many analytes disagreed across tests, and the sample-trust flags. A score from two inputs is not the same as a score from five.</li></ul>
@@ -3014,14 +3015,24 @@ function dqScale(def, raw) {
   if (def.test === 'tox') return { low: 0, moderate: 0.5, high: 1 }[raw] ?? null;
   return null;
 }
-function dqFeature(d, fid) {
+/* SpectraCell carries half weight: it has no independent validation and it disagreed with
+   blood metabolomics on half the analytes both tests cover. */
+const DQ_TW = { ar: 1, tox: 1, sc: 0.5, q: 0 };
+function dqFeature(d, fid, kind) {
   const defs = DQ_IN.filter(x => x.feat === fid);
-  const vals = defs.map(x => dqScale(x, d.v[x.id])).filter(v => v != null);
-  return { v: vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null, n: vals.length, of: defs.length };
+  const got = [];
+  for (const x of defs) { const v = dqScale(x, d.v[x.id]); if (v != null) got.push({ v, w: DQ_TW[x.test] ?? 1 }); }
+  if (!got.length) return { v: null, n: 0, of: defs.length };
+  const tw = got.reduce((a, g) => a + g.w, 0);
+  const mean = got.reduce((a, g) => a + g.v * g.w, 0) / tw;
+  // Load: one chemical well above the population still loads the route, so do not let the
+  // quiet markers average it away. Capacity: every input measures the same pool, so mean is right.
+  const v = kind === 'load' ? (mean + Math.max(...got.map(g => g.v))) / 2 : mean;
+  return { v, n: got.length, of: defs.length };
 }
 function dqCompute(p) {
   const d = p.detox || emptyDetox();
-  const feats = {}; for (const f of DQ_FEAT) feats[f.id] = dqFeature(d, f.id);
+  const feats = {}; for (const f of DQ_FEAT) feats[f.id] = dqFeature(d, f.id, f.kind);
   const routes = [];
   for (const [rid, m] of Object.entries(DQ_RMAP)) {
     const r = DQRT[rid]; if (!r) continue;
