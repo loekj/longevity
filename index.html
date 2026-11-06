@@ -378,6 +378,9 @@ textarea.input{height:auto;min-height:76px;padding:8px 10px;line-height:1.5;resi
 .tbl.dq .dq-w{min-width:200px}
 .dq-f{max-width:80ch;color:var(--ink-2)}
 .dq-note{margin-top:12px}
+.ver{display:inline-block;margin-left:8px;padding:0 7px;border-radius:6px;border:1px solid var(--line-2);font-size:12px;font-weight:500;color:var(--ink-3);vertical-align:3px}
+h1 .ver{font-size:13px;vertical-align:6px}
+.hint.draft{max-width:88ch;margin:-8px 0 2px}
 .dq-res{display:flex;flex-wrap:wrap;align-items:center;gap:20px 32px;padding:18px 20px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--paper);margin-bottom:20px}
 .dq-score{display:flex;flex-direction:column;gap:2px;min-width:150px}
 .dq-score b{font-size:40px;line-height:1;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
@@ -1532,7 +1535,7 @@ const M = [
   { id: 'oxlipid', name: 'Lipid oxidation', unit: '', dir: 'below', t: null, note: 'For example urine 8-isoprostane or lipid peroxides. Keep the same test', core: true, prio: true },
   { id: 'diversity', name: 'Gut bacterial diversity', unit: '%', dir: 'above', t: null, note: 'From the stool microbiome report', core: true, prio: true },
   { id: 'pathload', name: 'Overall pathogen load', unit: 'score', dir: 'below', t: null, note: 'Our own score, built from the pathogen test results. Formula to define', core: true, prio: true },
-  { id: 'ddq', name: 'Detox quotient', unit: 'score', dir: 'above', t: null, note: 'Our own score for detox and drainage potential. Draft v0.1', core: true, prio: true },
+  { id: 'ddq', name: 'Detox quotient', unit: 'score', dir: 'above', t: null, note: 'Our own score, draft v0.1. Weights are guesses, not fitted, and there is no reference group yet. Track the direction, not the level', core: true, prio: false },
   { id: 'toxdetect', name: 'TOXDetect load', unit: 'count', dir: 'below', t: 1, note: 'Number of TOXDetect markers at or above the 75th percentile. Every recheck', core: true },
   { id: 'glucv', name: 'Glucose stability (CGM)', unit: '% CV', dir: 'below', t: 20, note: 'Coefficient of variation over 14 days. Also check time in range, 70 to 140 mg/dL', core: true },
   { id: 'hscrp', name: 'hs-CRP', unit: 'mg/L', dir: 'below', t: 1.0, note: 'Complex illness screen, not a longevity default. Healthy people run low' },
@@ -2601,7 +2604,7 @@ function methodAcc(p) {
       <li><b>Pathogens.</b> Lyme and co-infections, viruses, spike protein, RGCC reactivity, dental CBCT with Hounsfield analysis, sinus microbiome with MARCoNS.</li>
       <li><b>Gut.</b> Shotgun stool sequencing with functional markers.</li>
       <li><b>Toxins and home.</b> Metal provocation, total tox burden and an ERMI test of the home.</li>
-      <li><b>Detox and drainage.</b> Detox and methylation genes, Metabolomix, SpectraCell micronutrients, TOXDetect, and the osteopathic assessment with its drainage score. Together they set the detox quotient.</li>
+      <li><b>Detox and drainage.</b> Detox and methylation genes, Metabolomix, SpectraCell micronutrients, TOXDetect, and the osteopathic assessment with its drainage score. Together they set the detox quotient, which is still an early draft.</li>
       <li><b>Mind and stress.</b> Home blood pressure and a 5-point saliva cortisol curve, read with the adrenal hormones.</li>
       <li><b>Brain.</b> qEEG map.</li>
       <li><b>Optional.</b> Whole-genome sequencing and an epigenetic clock.</li>
@@ -2614,7 +2617,7 @@ function methodAcc(p) {
       <li>The mind and spirit routine runs daily all year: sunrise light, grounding, a quiet practice and yoga.</li>
       <li>Each recheck ends with a decision: continue or adjust.</li></ul>
       <p><a class="lnk" href="#plan">Open the year plan</a></p>`),
-    d('Marker goals', `<p>The standard set for longevity clients: VO2max, an inflammation marker from the OAT or Theriome, lipid oxidation, gut bacterial diversity, overall pathogen load (our own score from the pathogen tests), glucose stability from a CGM, the detox quotient (our own score, draft v0.1) and the TOXDetect load. hs-CRP is a complex illness screen, not a longevity default.</p><p>Each tracked marker has a written goal, for example VO2max rising or glucose variability under 20 %. Star the markers that decide progress.</p><p>At a recheck, the page suggests to continue when every starred marker is on target or improving, and to adjust when one is off target. The doctor makes the final call.</p><p><a class="lnk" href="#markers">Open markers</a></p>`),
+    d('Marker goals', `<p>The standard set for longevity clients: VO2max, an inflammation marker from the OAT or Theriome, lipid oxidation, gut bacterial diversity, overall pathogen load (our own score from the pathogen tests), glucose stability from a CGM, the detox quotient (our own score, early draft v0.1, not yet calibrated) and the TOXDetect load. hs-CRP is a complex illness screen, not a longevity default.</p><p>Each tracked marker has a written goal, for example VO2max rising or glucose variability under 20 %. Star the markers that decide progress.</p><p>At a recheck, the page suggests to continue when every starred marker is on target or improving, and to adjust when one is off target. The doctor makes the final call.</p><p><a class="lnk" href="#markers">Open markers</a></p>`),
     d('Sequencing rules', `<ul class="ticks"><li>Bartonella first. When Bartonella is active, even smoldering, treat it before Lyme: Bartonella replicates about every 1.5 days, Lyme variants about every 90 days. The Galaxy species result sets the strain for the RGCC SOT.</li>${[...new Set(RULES.map(r => r.text))].map(t => `<li>${esc(t)}</li>`).join('')}<li>Home ozone needs a medical oxygen tank.</li><li>Short home items stack well: vibration plate, light helmet or LIPUS, nebulizer and infrared panel, about 20 minutes in total.</li></ul><p>The year plan warns when a block breaks one of these rules, or when a safety flag in the profile applies.</p>`),
     d('Year end', `<p>The last recheck is the year review. Repeat the key Phase 1 tests: metabolic workup, pathogen reactivity, and the qEEG every 1 to 2 years. Then start the next year from the plan menu at the top left. It carries the latest marker values over as the new baseline and can load the maintenance template.</p>`),
   ].join('');
@@ -3075,7 +3078,7 @@ function vDetoxModel(p) {
     : sel(x, [['low', 'Low'], ['moderate', 'Moderate'], ['high', 'High']])}</label>`;
   const group = (title, note, list) => `<div class="dq-g"><h4>${esc(title)}</h4><p class="sub-note">${esc(note)}</p><div class="dq-f-grid">${list.map(field).join('')}</div></div>`;
   const pct = v => v == null ? 'not entered' : `${Math.round(v * 100)}%`;
-  return `<section class="sec"><div class="sec-h"><h2>Model v0.1</h2><p>${R.entered} of ${R.of} inputs entered</p></div>
+  return `<section class="sec"><div class="sec-h"><h2>Model <span class="ver">v0.1</span></h2><p>Early draft. ${R.entered} of ${R.of} inputs entered</p></div>
     <div class="dq-res">
       <div class="dq-score"><b>${R.dq == null ? '&ndash;' : R.dq}</b><span>Detox quotient${R.dq == null ? ', needs inputs' : ', higher is better'}</span></div>
       <div class="dq-conf">
@@ -3139,7 +3142,8 @@ function vDetox() {
   const RC = mkRefs(), RT2 = mkRefs(), RB = mkRefs(), RN = mkRefs(), RV = mkRefs(), RL = mkRefs(), RQ = mkRefs(), RF = mkRefs();
   const KIND = { capacity: 'Capacity', load: 'Load', quality: 'Trust' };
   return `<div class="page">
-    <header class="ph"><div><h1>Detox quotient</h1><p class="lede">One internal number for detox and drainage potential, from genes, co-factors, toxin load and drainage. Draft v0.1, not a diagnosis. Track it at every recheck and compare it with how people do, so the weights can be tuned and later learned from data.</p></div></header>
+    <header class="ph"><div><h1>Detox quotient <span class="ver">v0.1</span></h1><p class="lede">One internal number for detox and drainage potential, from genes, co-factors, toxin load and drainage.</p></div></header>
+    <p class="hint draft">${I.warn}<span><b>Early draft, first test case.</b> The weights here are educated guesses from the evidence below, not fitted to anyone's outcomes. Nobody has been scored but the first test case, so there is no normal to compare against and the number cannot yet be called good or bad. Use it as a baseline to track against itself, and read the route breakdown rather than the single number. Not a diagnosis, and not for clients.</span></p>
     ${vDetoxModel(plan())}
     <section class="sec"><div class="sec-h"><h2>Inputs</h2><p>${DQ_INPUTS.length} sources</p></div>
       ${tbl([['Input'], ['Test'], ['How often'], ['Notes', 'dq-w']], DQ_INPUTS.map(x => `<tr><td><b>${esc(x[0])}</b></td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td class="dq-w">${esc(x[3] || '')}</td></tr>`))}</section>
