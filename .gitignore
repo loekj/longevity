@@ -156,3 +156,6 @@ TODO.md
 # Vendor documents and macOS files. Keep local.
 Data/
 .DS_Store
+
+# Detox quotient data: names labs and quotes their reports. Local only.
+detox-data.js
