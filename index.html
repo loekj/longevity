@@ -378,6 +378,26 @@ textarea.input{height:auto;min-height:76px;padding:8px 10px;line-height:1.5;resi
 .tbl.dq .dq-w{min-width:200px}
 .dq-f{max-width:80ch;color:var(--ink-2)}
 .dq-note{margin-top:12px}
+.dq-res{display:flex;flex-wrap:wrap;align-items:center;gap:20px 32px;padding:18px 20px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--paper);margin-bottom:20px}
+.dq-score{display:flex;flex-direction:column;gap:2px;min-width:150px}
+.dq-score b{font-size:40px;line-height:1;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.dq-score span{font-size:12.5px;color:var(--ink-3)}
+.dq-conf{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink-2)}
+.dq-conf b{color:var(--ink);font-weight:600}
+.dq-warn{color:var(--warn)}
+.dq-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:26px 34px;margin-top:28px}
+.dq-g h4{font-size:13px;font-weight:600;margin-bottom:2px}
+.dq-g.wide{grid-column:1/-1}
+.dq-g.wide .dq-f-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1px 34px}
+.dq-g .sub-note{margin:0 0 10px}
+.dq-f-grid{display:flex;flex-direction:column;gap:1px}
+.dq-f-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:36px;border-bottom:1px solid var(--line-soft);font-size:13.5px}
+.dq-f-row:last-child{border-bottom:0}
+.dq-f-row>span{min-width:0}
+.dq-f-row small{display:block;font-size:11.5px;color:var(--ink-3);line-height:1.35}
+.dq-f-row .input.sm{height:28px;width:110px;flex:none;font-size:12.5px}
+.dq-f-row .input.num.sm{width:72px;text-align:right}
+.dq-f-row input[type="checkbox"]{flex:none}
 .dq-un{font-style:normal;color:var(--warn)}
 .dq-src{display:inline-flex;flex-wrap:wrap;gap:3px}
 .dq-src a,.dq-src i{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:5px;font-size:11.5px;font-style:normal;font-variant-numeric:tabular-nums;color:var(--ink-3);background:var(--wash-2)}
@@ -1686,6 +1706,73 @@ const DQ_TESTS = [
   { name: 'Genova Metabolomix+', verdict: 'Quality varies hugely by marker. Methylmalonic acid for B12 and 3-hydroxyisovalerate for biotin are genuinely validated. Unloaded FIGLU for folate, ketoacids for thiamine, and 5-oxoproline as a glutathione reading have no validation in healthy people. Alpha-hydroxybutyrate is really an insulin resistance marker.', src: [{ t: 'NHANES diagnostic accuracy of MMA for B12, specificity 92.3 percent with normal kidney function', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13200092/' }, { t: 'Urinary MMA to creatinine ratio was independent of renal function, unlike plasma MMA', u: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7466029/' }, { t: 'Mock human biotin depletion validating urinary 3-hydroxyisovalerate', u: 'https://pubmed.ncbi.nlm.nih.gov/9094878/' }, { t: 'Independent biotin marker study, 3-HIA missed 8 of 16 deficient subjects', u: 'https://www.cambridge.org/core/journals/british-journal-of-nutrition/article/identification-and-assessment-of-markers-of-biotin-status-in-healthy-adults/4C1081BC611A477B18A0B6524B6D4B07' }, { t: 'Evaluation of urinary FIGLU, false negatives, also raised by B12 deficiency and liver disease', u: 'https://link.springer.com/article/10.1007/BF02944738' }, { t: 'Ulvik 2014, inflammation drives vitamin B6 catabolism and confounds kynurenine markers', u: 'https://pubmed.ncbi.nlm.nih.gov/24808485' }, { t: 'Gall 2010, alpha-hydroxybutyrate is an early biomarker of insulin resistance, PLoS One', u: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2878333/' }, { t: 'Acquired 5-oxoprolinuria from acetaminophen and flucloxacillin, case literature', u: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4918112/' }] },
 ];
 /* What each test can and cannot tell you. Checked against real reports from all three labs. */
+/* Model inputs. test: ar = Aristotle+ z-score, sc = SpectraCell call, tox = Mosaic band, q = sample quality.
+   dir: +1 when a low value is the shortfall, -1 when a high value is. feat: which feature it feeds. */
+const DQ_IN = [
+  // Aristotle+ z-scores
+  { id: 'ar-gsh', test: 'ar', feat: 'f-gsh', dir: 1, label: 'Glutathione' },
+  { id: 'ar-gssg', test: 'ar', feat: 'f-gsh', dir: -1, label: 'Oxidised glutathione' },
+  { id: 'ar-cys', test: 'ar', feat: 'f-gsh', dir: 1, label: 'Cysteine' },
+  { id: 'ar-cystine', test: 'ar', feat: 'f-gsh', dir: 1, label: 'Cystine' },
+  { id: 'ar-pyroglu', test: 'ar', feat: 'f-gsh', dir: -1, label: 'Pyroglutamic acid', hint: 'High can mean glutathione is being used up' },
+  { id: 'ar-gly', test: 'ar', feat: 'f-gly', dir: 1, label: 'Glycine' },
+  { id: 'ar-ser', test: 'ar', feat: 'f-gly', dir: 1, label: 'Serine' },
+  { id: 'ar-hipp', test: 'ar', feat: 'f-gly', dir: 1, label: 'Hippuric acid', hint: 'The glycine conjugate. High means the route is working, not failing' },
+  { id: 'ar-benz', test: 'ar', feat: 'f-gly', dir: -1, label: 'Benzoic acid', hint: 'The unconjugated starting material' },
+  { id: 'ar-acgly', test: 'ar', feat: 'f-gly', dir: 1, label: 'Acetylglycine' },
+  { id: 'ar-hcy', test: 'ar', feat: 'f-methyl', dir: -1, label: 'Homocysteine' },
+  { id: 'ar-met', test: 'ar', feat: 'f-methyl', dir: 1, label: 'Methionine' },
+  { id: 'ar-sah', test: 'ar', feat: 'f-methyl', dir: -1, label: 'SAH', hint: 'Use the single value. Do not use a SAM to SAH ratio' },
+  { id: 'ar-bet', test: 'ar', feat: 'f-methyl', dir: 1, label: 'Betaine' },
+  { id: 'ar-dmg', test: 'ar', feat: 'f-methyl', dir: -1, label: 'Dimethylglycine', hint: 'Betaine down with this up means betaine is being spent' },
+  { id: 'ar-sarc', test: 'ar', feat: 'f-methyl', dir: -1, label: 'Sarcosine' },
+  { id: 'ar-chol', test: 'ar', feat: 'f-methyl', dir: 1, label: 'Choline' },
+  { id: 'ar-glca', test: 'ar', feat: 'f-gluc', dir: 1, label: 'Glucuronic acid' },
+  { id: 'ar-mand', test: 'ar', feat: 'f-solvent', dir: -1, label: 'Mandelic acid', hint: 'Styrene and ethylbenzene' },
+  { id: 'ar-phth', test: 'ar', feat: 'f-plastic', dir: -1, label: 'Phthalic acid' },
+  // SpectraCell, three-level call only
+  { id: 'sc-gsh', test: 'sc', feat: 'f-gsh', label: 'Glutathione' },
+  { id: 'sc-cys', test: 'sc', feat: 'f-gsh', label: 'Cysteine' },
+  { id: 'sc-se', test: 'sc', feat: 'f-gsh', label: 'Selenium' },
+  { id: 'sc-ser', test: 'sc', feat: 'f-gly', label: 'Serine' },
+  { id: 'sc-fol', test: 'sc', feat: 'f-methyl', label: 'Folate' },
+  { id: 'sc-b12', test: 'sc', feat: 'f-methyl', label: 'Vitamin B12' },
+  { id: 'sc-b2', test: 'sc', feat: 'f-methyl', label: 'Vitamin B2' },
+  { id: 'sc-b6', test: 'sc', feat: 'f-methyl', label: 'Vitamin B6' },
+  // Mosaic TOXDetect, the report's own three bands
+  { id: 'tx-mha', test: 'tox', feat: 'f-solvent', label: 'Methylhippuric acids', hint: 'Xylene. Also eats glycine' },
+  { id: 'tx-pgo', test: 'tox', feat: 'f-solvent', label: 'Phenylglyoxylic acid', hint: 'Styrene, ethylbenzene' },
+  { id: 'tx-nap', test: 'tox', feat: 'f-solvent', label: 'N-acetyl phenyl cysteine', hint: 'Benzene' },
+  { id: 'tx-nace', test: 'tox', feat: 'f-solvent', label: 'NACE', hint: 'Acrylonitrile' },
+  { id: 'tx-napr', test: 'tox', feat: 'f-solvent', label: 'NAPR', hint: '1-bromopropane' },
+  { id: 'tx-nadb', test: 'tox', feat: 'f-solvent', label: 'NADB', hint: '1,3-butadiene' },
+  { id: 'tx-hema', test: 'tox', feat: 'f-solvent', label: 'HEMA', hint: 'Ethylene oxide, vinyl chloride' },
+  { id: 'tx-nae', test: 'tox', feat: 'f-solvent', label: 'NAE', hint: 'Acrylamide' },
+  { id: 'tx-mehp', test: 'tox', feat: 'f-plastic', label: 'MEHP and MEOHP', hint: 'DEHP, soft plastics' },
+  { id: 'tx-mep', test: 'tox', feat: 'f-plastic', label: 'MEP', hint: 'Fragrance, cosmetics' },
+  { id: 'tx-mbp', test: 'tox', feat: 'f-plastic', label: 'MBP and MiBP' },
+  { id: 'tx-bpa', test: 'tox', feat: 'f-plastic', label: 'BPA and BPS', hint: 'Least repeatable marker on the panel' },
+  { id: 'tx-parab', test: 'tox', feat: 'f-plastic', label: 'Parabens' },
+  { id: 'tx-pest', test: 'tox', feat: 'f-solvent', label: 'Pesticide markers', hint: 'DEP, 3-PBA, atrazine' },
+  { id: 'tx-perc', test: 'tox', feat: 'f-inert', label: 'Perchlorate', hint: 'Leaves unchanged. Exposure only, no capacity meaning' },
+  { id: 'tx-glyph', test: 'tox', feat: 'f-inert', label: 'Glyphosate and 2,4-D', hint: 'Leave unchanged. Exposure only' },
+];
+/* Which capacity and load features belong to each route. */
+const DQ_RMAP = {
+  gsh: { cap: 'f-gsh', load: 'f-solvent' },
+  amino: { cap: 'f-gly', load: 'f-solvent' },
+  methyl: { cap: 'f-methyl', load: null },
+  gluc: { cap: 'f-gluc', load: 'f-plastic' },
+  sulf: { cap: 'f-sulf', load: null },
+};
+/* Analytes both SpectraCell and Aristotle+ cover, for the agreement check. */
+const DQ_PAIRS = [['sc-gsh', 'ar-gsh', 'Glutathione'], ['sc-cys', 'ar-cys', 'Cysteine'], ['sc-ser', 'ar-ser', 'Serine']];
+const DQ_QFLAGS = [
+  { id: 'q-dilute', label: 'Urine creatinine under 50 mg/dL', text: 'Dilute urine inflates every value on the toxin panel.' },
+  { id: 'q-fast', label: 'Fasting or keto in the days before', text: 'Shifts bilirubin two to three times and changes amino acids.' },
+  { id: 'q-biotin', label: 'High-dose biotin within 3 days', text: 'Distorts many lab tests outright.' },
+  { id: 'q-clip', label: 'SpectraCell results sat on their cutoff', text: 'Expected: the deficient calls are clipped, so the numbers carry no size.' },
+];
 /* Feature engineering for the detox model. kind: capacity (how well they clear), load (what is coming in),
    quality (whether the sample can be trusted). Inputs name the exact analyte and the test it comes from. */
 const DQ_FEAT = [
@@ -2128,7 +2215,7 @@ function normDiet(d) {
   return { ...e, ...d, avoid: d.avoid || {}, extra: Array.isArray(d.extra) ? d.extra : [], pro: d.pro || {}, fer: d.fer || {} };
 }
 function makePlan({ person = 'Me', start = nextMonday(), year = 1, template = 'foundation', profile = null } = {}) {
-  const p = { id: uid(), person, year, start: iso(start), cadence: 13, profile: profile ? clone(profile) : { born: '', sex: '', goals: '', notes: '', flags: {} }, dx: {}, items: [], markers: [], rechecks: [], diet: emptyDiet() };
+  const p = { id: uid(), person, year, start: iso(start), cadence: 13, profile: profile ? clone(profile) : { born: '', sex: '', goals: '', notes: '', flags: {} }, dx: {}, items: [], markers: [], rechecks: [], diet: emptyDiet(), detox: emptyDetox() };
   for (const e of LIB.values()) if (e.type === 'dx' && e.core) p.dx[e.id] = { on: true, status: 'todo', date: '', notes: '' };
   p.markers = M.filter(m => m.core).map(markerFrom);
   if (template) applyTemplate(p, template);
@@ -2152,6 +2239,7 @@ function normalize(st) {
     for (const m of p.markers) { m.vals = Array.isArray(m.vals) ? m.vals : []; m.manual = Array.isArray(m.manual) ? m.manual : []; m.uid = m.uid || uid(); }
     for (const it of p.items) { it.uid = it.uid || uid(); it.extra = +it.extra || 0; it.weeks = Math.max(1, +it.weeks || 1); it.start = clamp(+it.start || 0, 0, 51); }
     p.diet = normDiet(p.diet);
+    p.detox = p.detox && typeof p.detox === 'object' ? { v: p.detox.v || {}, q: p.detox.q || {}, osteo: p.detox.osteo ?? '' } : emptyDetox();
   }
   if ((+st.v || 1) < 2) {
     const seedOf = id => PEOPLE.find(x => x.id === id);
@@ -2911,6 +2999,92 @@ function markerAddHTML() {
   </div>`;
 }
 
+/* ---------- detox model ---------- */
+const emptyDetox = () => ({ v: {}, q: {}, osteo: '' });
+const DQIN = Object.fromEntries(DQ_IN.map(x => [x.id, x]));
+const DQRT = Object.fromEntries(DQ_ROUTES.map(r => [r.id, r]));
+/* Scale one input to 0 (no shortfall) to 1 (full shortfall). Returns null when not entered. */
+function dqScale(def, raw) {
+  if (raw === '' || raw == null) return null;
+  if (def.test === 'ar') {
+    const z = parseFloat(raw); if (!isFinite(z)) return null;
+    return clamp((def.dir === -1 ? z : -z) / 2, 0, 1);
+  }
+  if (def.test === 'sc') return { normal: 0, borderline: 0.5, deficient: 1 }[raw] ?? null;
+  if (def.test === 'tox') return { low: 0, moderate: 0.5, high: 1 }[raw] ?? null;
+  return null;
+}
+function dqFeature(d, fid) {
+  const defs = DQ_IN.filter(x => x.feat === fid);
+  const vals = defs.map(x => dqScale(x, d.v[x.id])).filter(v => v != null);
+  return { v: vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null, n: vals.length, of: defs.length };
+}
+function dqCompute(p) {
+  const d = p.detox || emptyDetox();
+  const feats = {}; for (const f of DQ_FEAT) feats[f.id] = dqFeature(d, f.id);
+  const routes = [];
+  for (const [rid, m] of Object.entries(DQ_RMAP)) {
+    const r = DQRT[rid]; if (!r) continue;
+    const C = feats[m.cap] ? feats[m.cap].v : null, L = m.load && feats[m.load] ? feats[m.load].v : null;
+    const n = (feats[m.cap] ? feats[m.cap].n : 0) + (m.load && feats[m.load] ? feats[m.load].n : 0);
+    // A route only counts toward the score when its capacity is measured. Load alone cannot say how well it copes.
+    if (C == null) { routes.push({ rid, name: r.name, w: r.w, S: null, C, L, n }); continue; }
+    const S = clamp(0.45 * C + 0.25 * (L == null ? 0 : L) + 0.30 * C * (L == null ? 0 : L), 0, 1);
+    routes.push({ rid, name: r.name, w: r.w, S, C, L, n });
+  }
+  const scored = routes.filter(r => r.S != null);
+  const tw = scored.reduce((a, r) => a + r.w, 0);
+  const base = tw ? scored.reduce((a, r) => a + r.w * (1 - r.S), 0) / tw : null;
+  const os = d.osteo === '' || d.osteo == null ? null : clamp(parseFloat(d.osteo), 0, 10);
+  let dq = null;
+  if (base != null) dq = os == null ? Math.round(100 * base) : Math.round(100 * (0.85 * base + 0.15 * (1 - os / 10)));
+  // cross-test agreement
+  const dis = [];
+  for (const [a, b, name] of DQ_PAIRS) {
+    const va = dqScale(DQIN[a], d.v[a]), vb = dqScale(DQIN[b], d.v[b]);
+    if (va == null || vb == null) continue;
+    if (Math.abs(va - vb) >= 0.5) dis.push({ name, sc: d.v[a], ar: d.v[b] });
+  }
+  const entered = DQ_IN.filter(x => d.v[x.id] !== '' && d.v[x.id] != null).length;
+  const flags = DQ_QFLAGS.filter(f => d.q[f.id]);
+  return { dq, routes, scored, feats, dis, entered, of: DQ_IN.length, flags, osteo: os };
+}
+function vDetoxModel(p) {
+  const d = p.detox || emptyDetox(), R = dqCompute(p);
+  const sel = (x, opts) => `<select class="input select sm" data-ch="dq-in" data-id="${x.id}" data-k="dq-${x.id}"><option value=""></option>${opts.map(([v, l]) => `<option value="${v}"${d.v[x.id] === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
+  const field = x => `<label class="dq-f-row"><span>${esc(x.label)}${x.hint ? `<small>${esc(x.hint)}</small>` : ''}</span>${
+    x.test === 'ar' ? `<input class="input num sm" inputmode="decimal" placeholder="z" data-in="dq-in" data-id="${x.id}" data-k="dq-${x.id}" value="${esc(d.v[x.id] ?? '')}">`
+    : x.test === 'sc' ? sel(x, [['normal', 'Normal'], ['borderline', 'Borderline'], ['deficient', 'Deficient']])
+    : sel(x, [['low', 'Low'], ['moderate', 'Moderate'], ['high', 'High']])}</label>`;
+  const group = (title, note, list) => `<div class="dq-g"><h4>${esc(title)}</h4><p class="sub-note">${esc(note)}</p><div class="dq-f-grid">${list.map(field).join('')}</div></div>`;
+  const pct = v => v == null ? 'not entered' : `${Math.round(v * 100)}%`;
+  return `<section class="sec"><div class="sec-h"><h2>Model v0.1</h2><p>${R.entered} of ${R.of} inputs entered</p></div>
+    <div class="dq-res">
+      <div class="dq-score"><b>${R.dq == null ? '&ndash;' : R.dq}</b><span>Detox quotient${R.dq == null ? ', needs inputs' : ', higher is better'}</span></div>
+      <div class="dq-conf">
+        <p><b>${R.scored.length} of ${Object.keys(DQ_RMAP).length}</b> routes have enough inputs${R.osteo == null ? '. Osteopath score not set, so drainage is left out.' : '.'}</p>
+        ${R.scored.length ? `<p>Most strain: ${[...R.scored].sort((a, b) => b.S - a.S).slice(0, 2).map(r => `<b>${esc(r.name)}</b> (${Math.round(r.S * 100)}%)`).join(' then ')}.</p>` : ''}
+        ${R.dis.length ? `<p class="dq-warn">${plural(R.dis.length, 'analyte')} disagree across tests: ${R.dis.map(x => esc(x.name)).join(', ')}. Shown, not averaged.</p>` : ''}
+        ${R.flags.length ? `<p class="dq-warn">Sample trust: ${R.flags.map(f => esc(f.label.toLowerCase())).join('; ')}.</p>` : ''}
+        ${R.dq != null ? `<button class="btn sm" data-act="dq-save">Save to the detox quotient marker</button>` : ''}
+      </div>
+    </div>
+    ${R.scored.length ? `<div class="tbl-wrap"><table class="tbl dq"><thead><tr><th>Route</th><th>Capacity shortfall</th><th>Load</th><th>Strain</th><th>Weight</th><th>Inputs</th></tr></thead><tbody>${
+      R.routes.map(r => `<tr><td><b>${esc(r.name)}</b>${r.S == null && r.L != null ? '<small>Load only, so it does not count toward the score</small>' : ''}</td><td>${pct(r.C)}</td><td>${r.L == null ? 'not entered' : pct(r.L)}</td><td>${r.S == null ? 'not scored' : `<b>${Math.round(r.S * 100)}%</b>`}</td><td class="r-c num">${r.w}</td><td>${r.n}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    <div class="dq-form">
+      ${group('Theriome Aristotle+', 'Enter the z-score shown under each metabolite card. Leave blank if not reported.', DQ_IN.filter(x => x.test === 'ar'))}
+      ${group('SpectraCell', 'The three-level call only. Never the printed number: deficient results are clipped at the cutoff.', DQ_IN.filter(x => x.test === 'sc'))}
+      ${group('Mosaic TOXDetect', "The report's own colour bands. Low is under the 75th percentile, moderate is 75th to 95th, high is above.", DQ_IN.filter(x => x.test === 'tox'))}
+      <div class="dq-g wide"><h4>Drainage and sample trust</h4><p class="sub-note">The osteopath score and anything that makes the labs less trustworthy.</p>
+        <div class="dq-f-grid">
+          <label class="dq-f-row"><span>Osteopath drainage score<small>0 is no blockages, 10 is heavily blocked</small></span><input class="input num sm" inputmode="decimal" placeholder="0 to 10" data-in="dq-osteo" data-k="dq-osteo" value="${esc(d.osteo ?? '')}"></label>
+          ${DQ_QFLAGS.map(f => `<label class="flag dq-f-row"><span>${esc(f.label)}<small>${esc(f.text)}</small></span><input type="checkbox" class="cb" data-ch="dq-q" data-id="${f.id}" data-k="dq-q-${f.id}"${d.q[f.id] ? ' checked' : ''}></label>`).join('')}
+        </div></div>
+    </div>
+    <p class="sub-note dq-note">Entered values stay in this browser, with the plan. Nothing is sent anywhere.</p>
+  </section>`;
+}
+
 /* ---------- detox quotient ---------- */
 function vDetox() {
   const CO = Object.fromEntries(DQ_CO.map(c => [c.id, c])), RT = Object.fromEntries(DQ_ROUTES.map(r => [r.id, r]));
@@ -2949,7 +3123,8 @@ function vDetox() {
   const KIND = { capacity: 'Capacity', load: 'Load', quality: 'Trust' };
   return `<div class="page">
     <header class="ph"><div><h1>Detox quotient</h1><p class="lede">One internal number for detox and drainage potential, from genes, co-factors, toxin load and drainage. Draft v0.1, not a diagnosis. Track it at every recheck and compare it with how people do, so the weights can be tuned and later learned from data.</p></div></header>
-    <section class="sec"><div class="sec-h"><h2>Inputs</h2><p>4 sources</p></div>
+    ${vDetoxModel(plan())}
+    <section class="sec"><div class="sec-h"><h2>Inputs</h2><p>${DQ_INPUTS.length} sources</p></div>
       ${tbl([['Input'], ['Test'], ['How often'], ['Notes', 'dq-w']], DQ_INPUTS.map(x => `<tr><td><b>${esc(x[0])}</b></td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td class="dq-w">${esc(x[3] || '')}</td></tr>`))}</section>
     <section class="sec"><div class="sec-h"><h2>Genes by route</h2><p>${plural(DQ_GENES.filter(g => g.w > 0 && !g.unverified).length, 'variant')} scored of ${DQ_GENES.length} in ${DQ_ROUTES.length} routes</p></div><div class="acc dq-acc">${routes}</div><p class="sub-note dq-note">Four entries cannot come from a SNP chip at all: the GSTM1 and GSTT1 deletions need a copy-number test, and the GCLC and HMOX1 repeats need a length test. A blank there is not a negative result. Risk alleles use the common clinical names, with the plus-strand letter next to them. Raw data files, for example from 23andMe, report the plus strand. Variants with weight 0 are listed because they are commonly tested, but the evidence does not support scoring them.</p></section>
     <section class="sec"><div class="sec-h"><h2>Gene combinations</h2><p>Count more together than apart</p></div>
@@ -3367,6 +3542,14 @@ const ACT = {
     U.libOpen = null; rebuildLib(); save(); render(); toast('Entry deleted');
   },
   'p-open': a => { U.pOpen = U.pOpen === a.dataset.id ? null : a.dataset.id; rerender(); },
+  'dq-save': () => {
+    const p = plan(), R = dqCompute(p);
+    if (R.dq == null) { toast('Enter some values first.'); return; }
+    let m = p.markers.find(x => x.mid === 'ddq');
+    if (!m) { m = markerFrom(MK.ddq); p.markers.push(m); }
+    const i = recheckWeeks(p).length;
+    m.vals[i] = String(R.dq); save(); render(); toast(`Detox quotient ${R.dq} saved to markers`);
+  },
   'p-goto': a => { closeLayer(); U.pOpen = a.dataset.id; U.scrollTo = 'p-' + a.dataset.id; go('network'); },
   'p-cat': a => { const x = person(a.dataset.id); if (!x) return; const c = a.dataset.cat, l = x.cats || []; x.cats = l.includes(c) ? l.filter(y => y !== c) : [...l, c]; save(); rerender(); },
   'person-new': () => openLayer(personModal),
@@ -3401,6 +3584,8 @@ const IN = {
   'diet-notes': (el, v) => { plan().diet.notes = v; save(); },
   'pro-how': (el, v) => { const d = plan().diet; (d.pro[el.dataset.id] = d.pro[el.dataset.id] || { on: true, how: '' }).how = v; save(); },
   'fer-how': (el, v) => { const d = plan().diet; (d.fer[el.dataset.id] = d.fer[el.dataset.id] || { on: true, how: '' }).how = v; save(); },
+  'dq-in': (el, v) => { const p = plan(); p.detox = p.detox || emptyDetox(); p.detox.v[el.dataset.id] = String(v).trim(); save(); rerenderSoon(); },
+  'dq-osteo': (el, v) => { const p = plan(); p.detox = p.detox || emptyDetox(); p.detox.osteo = String(v).trim(); save(); rerenderSoon(); },
 };
 const CH = {
   start: (el, v) => { if (!v) return; const d = monday(parseISO(v)); plan().start = iso(d); save(); if (iso(d) !== v) toast(`Moved to Monday ${fmtD(d)}`); rerenderSoon(); },
@@ -3424,6 +3609,8 @@ const CH = {
   'pro-on': (el, v) => { const d = plan().diet; (d.pro[el.dataset.id] = d.pro[el.dataset.id] || { on: false, how: '' }).on = v; save(); rerenderSoon(); },
   'fer-on': (el, v) => { const d = plan().diet; (d.fer[el.dataset.id] = d.fer[el.dataset.id] || { on: false, how: '' }).on = v; save(); rerenderSoon(); },
   'mm-dir': (el, v) => { const f = el.closest('form'); if (f) f.querySelectorAll('[data-show]').forEach(n => { n.hidden = !n.dataset.show.split(' ').includes(v); }); },
+  'dq-in': (el, v) => { const p = plan(); p.detox = p.detox || emptyDetox(); p.detox.v[el.dataset.id] = v; save(); rerenderSoon(); },
+  'dq-q': (el, v) => { const p = plan(); p.detox = p.detox || emptyDetox(); if (v) p.detox.q[el.dataset.id] = true; else delete p.detox.q[el.dataset.id]; save(); rerenderSoon(); },
 };
 
 /* ---------- render ---------- */
