@@ -977,6 +977,21 @@ const T = [
     protocol: `Daily for 4 weeks at 25 to 40% of the full-strength powder amount, sipped between meals and about 1 hour away from food. Start NAC slowly.`,
     cautions: `A large potassium and sodium load. Check kidney function and blood pressure, and drugs that raise potassium (ACE inhibitors, ARBs, potassium-sparing diuretics).`,
     people: ['gordon'], contra: ['kidney'] },
+  { id: 'riboflavin', name: 'Riboflavin (B2), low dose', cat: 'nutrition', setting: 'home', freq: 'daily', weeks: 16, stage: 'both',
+    tags: ['Methylation', 'MTHFR', 'Homocysteine'],
+    sum: 'Only worth it with the MTHFR 677TT genotype. The trial dose is tiny.',
+    body: `MTHFR holds its riboflavin-derived cofactor loosely in the 677TT form, so the enzyme loses it faster. Giving riboflavin back stabilises it. This is the one gene and nutrient pair in this whole area with trial evidence: 1.6 mg a day lowered homocysteine by about 22% in 677TT only, and by about 40% when riboflavin status started low. It did nothing in the other genotypes.\n\nSo genotype first. Without 677TT there is no reason to single riboflavin out.`,
+    protocol: `1.6 mg a day, the trial dose, for 16 weeks. Recheck homocysteine after.`,
+    cautions: `Turns urine bright yellow, which is harmless.`,
+    combine: 'Pairs with the detox and methylation gene test, which gives the genotype this depends on.' },
+  { id: 'creatine', name: 'Creatine', cat: 'nutrition', setting: 'home', freq: 'daily', weeks: 52, stage: 'both',
+    tags: ['Methylation', 'Methyl sparing', 'Muscle', 'Brain'],
+    sum: 'Creatine monohydrate daily. Spares methyl groups by removing the body\'s largest methylation job.',
+    body: `Making creatine from scratch is one of the biggest single users of methyl groups in the body. Taking it means the body stops building its own, and those methyl groups are free for everything else, including detox conjugation and neurotransmitter clearance.\n\nWorth it when creatine and phosphocreatine read low and the methylation markers look stretched: homocysteine high against methionine, with betaine falling while its products rise. That pattern means demand is outrunning supply, and cutting demand is the cheaper fix. The mechanism is solid; trials measuring homocysteine specifically are mixed, so treat the methylation benefit as likely rather than proven. The muscle and brain effects are well established separately.`,
+    protocol: `3 to 5 g a day of creatine monohydrate, ongoing. No loading phase needed. Take it with water at any time of day.`,
+    cautions: `Raises blood creatinine without harming the kidneys, which can look like worse kidney function on a lab report. Tell whoever reads your bloods that you take it. Check kidney markers before starting if there is any kidney history.`,
+    combine: 'Works on the demand side of methylation. The supply side is folate, B12 and riboflavin, and those are worth measuring before adding.',
+    flags: ['neuro'] },
   { id: 'b1', name: 'B vitamins (benfotiamine + TTFD)', cat: 'nutrition', setting: 'home', freq: 'daily', weeks: 12, stage: 'both',
     tags: ['Thiamine', 'Energy metabolism', 'Nerves'],
     sum: 'Diet-dependent B support, with a focus on B1 blends.',
@@ -1512,7 +1527,19 @@ const D = [
     sum: 'The detox gene set: methylation, glutathione, sulfation, acetylation, CYP and more.',
     body: `The detox gene set, for example MTHFR, COMT, GSTM1, GSTT1, GPX1, NAT2 and SOD2. Read them from whole-genome data when it exists, otherwise from a SNP panel. Add homocysteine and the SAM to SAH ratio as function markers. Weak detox genes call for more detox work in Phase 2, and guide the forms and doses of B vitamins.`,
     how: 'Saliva or blood, or read from whole-genome data.', when: 'Once, in Phase 1.',
-    markers: ['hcy'], consider: ['ir-sauna', 'lymph-massage', 'osteo-neural', 'binders', 'gsh-neb', 'b1'] },
+    markers: ['hcy'], consider: ['ir-sauna', 'lymph-massage', 'osteo-neural', 'binders', 'gsh-neb', 'b1', 'riboflavin'] },
+  { id: 'dx-folate', name: 'Serum folate and active B12', cat: 'detox', core: true,
+    tags: ['Methylation', 'Folate', 'B12'],
+    sum: 'Serum folate, active B12 (holoTC) and methylmalonic acid, read together.',
+    body: `The supply side of methylation, measured properly. Serum folate is first-line: red cell folate reads falsely low when B12 is short, in about 63% of cases, so it is not the better test despite the reputation.\n\nFor B12 use the two-marker rule. Call a deficiency only when an amount marker (active B12 or total B12) and a function marker (methylmalonic acid) are both abnormal. Either one alone over-diagnoses. A normal methylmalonic acid means B12 is working inside cells, whatever the total B12 says, and adding more will not help.`,
+    how: 'Blood draw. Fasting is not required.', when: 'Baseline, then when a methylation change is made.',
+    markers: ['hcy'], consider: ['b1', 'creatine'] },
+  { id: 'dx-hcy', name: 'Homocysteine, drawn properly', cat: 'detox', core: true,
+    tags: ['Methylation', 'Pre-analytics'],
+    sum: 'Fasting homocysteine, with the tube kept cold.',
+    body: `Red cells keep making homocysteine inside the tube after the draw, so a mishandled sample reads high and the result is the handling, not the person. Read it against methionine where a metabolomics panel is available: a high ratio with a low methionine means remethylation is not keeping up, which looks similar to deliberate methionine restriction but means the opposite.`,
+    how: 'Fasting blood draw. Refrigerate the unspun tube, which holds for 72 hours, rather than relying on spinning it within 30 minutes.', when: 'Baseline, then 8 to 12 weeks after any methylation change.',
+    markers: ['hcy'], consider: ['b1', 'creatine', 'riboflavin'] },
   { id: 'dx-epiclock', name: 'Epigenetic age (DNA methylation clock)', cat: 'genetics', optional: true,
     tags: ['Epigenetic age', 'Pace of ageing'],
     sum: 'Biological age and pace of ageing, for example DunedinPACE.',
@@ -1635,7 +1662,7 @@ const TEMPLATES = {
     name: 'Foundation year', text: 'Year 1. Clearing work first, then rebuild and optimize.',
     items: [
       ['remediation', 0], ['air', 0], ['sinus-rinse', 0], ['diet', 0], ['cgm', 0], ['seedoil', 0], ['reuteri', 0], ['vitc', 0], ['b1', 0],
-      ['sunrise', 0], ['grounding', 0], ['meditation', 0], ['yoga', 0],
+      ['sunrise', 0], ['grounding', 0], ['meditation', 0], ['yoga', 0], ['creatine', 0],
       ['minerals', 0, 10], ['sipper', 10], ['minerals', 14, 38],
       ['hiit', 0], ['strength', 0], ['drainage', 0], ['vibration', 0],
       ['tpe-ivig', 0], ['dental-surgery', 2], ['parasite-push', 2], ['sot', 4],
@@ -1649,7 +1676,7 @@ const TEMPLATES = {
     name: 'Maintenance year', text: 'Year 2 and later. Lighter blocks that repeat.',
     items: [
       ['air', 0], ['sinus-rinse', 0], ['diet', 0], ['cgm', 0], ['seedoil', 0], ['reuteri', 0], ['vitc', 0],
-      ['sunrise', 0], ['grounding', 0], ['meditation', 0], ['yoga', 0],
+      ['sunrise', 0], ['grounding', 0], ['meditation', 0], ['yoga', 0], ['creatine', 0],
       ['minerals', 0, 20], ['sipper', 20], ['minerals', 24, 28],
       ['hiit', 0], ['strength', 0], ['drainage', 0], ['vibration', 0], ['rapamycin', 0], ['inus', 0], ['sot-maint', 2],
       ['gsh-neb', 4], ['pbm-helmet', 4], ['red-light', 4], ['pk-maint', 6], ['vasper', 10], ['parasite-maint', 12], ['larazotide', 14],
@@ -1793,7 +1820,7 @@ function makePlan({ person = 'Me', start = nextMonday(), year = 1, template = 'f
   return p;
 }
 function seed() {
-  S = { v: 12, current: null, plans: [], people: PEOPLE.map(x => ({ notes: '', ...clone(x) })), edits: {}, custom: [] };
+  S = { v: 13, current: null, plans: [], people: PEOPLE.map(x => ({ notes: '', ...clone(x) })), edits: {}, custom: [] };
   rebuildLib();
   const p = makePlan();
   S.plans.push(p); S.current = p.id;
@@ -1883,6 +1910,10 @@ function normalize(st) {
       if (x.id === 'grieder' && !x.cats.includes('mind')) x.cats.push('mind');
     }
     st.v = 12;
+  }
+  if ((+st.v || 1) < 13) {
+    for (const p of st.plans) for (const id of ['dx-folate', 'dx-hcy']) if (!p.dx[id]) p.dx[id] = { on: true, status: 'todo', date: '', notes: '' };
+    st.v = 13;
   }
   if (!st.plans.some(p => p.id === st.current)) st.current = st.plans[0].id;
   return st;
