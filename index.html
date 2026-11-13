@@ -1631,6 +1631,7 @@ const DQ_GENES = D_ ? D_.DQ_GENES : [];
 const DQ_TW = D_ ? D_.DQ_TW : {};
 const DQ_NOTES = D_ && D_.DQ_NOTES ? D_.DQ_NOTES : {};
 const DQ_V2 = D_ && D_.DQ_V2 ? D_.DQ_V2 : null;
+const UI = D_ && D_.DQ_UI ? D_.DQ_UI : {};
 
 /* Sequencing rules. gap: weeks that must sit between the two blocks. after: a must start after b ends. */
 const RULES = [
@@ -2682,7 +2683,7 @@ function vDetoxModel(p) {
       R.routes.map(r => `<tr><td><b>${esc(r.name)}</b>${r.S == null && r.L != null ? '<small>Load only, so it does not count toward the score</small>' : ''}</td><td>${pct(r.C)}</td><td>${r.L == null ? 'not entered' : pct(r.L)}</td><td>${r.S == null ? 'not scored' : `<b>${Math.round(r.S * 100)}%</b>`}</td><td class="r-c num">${r.w}</td><td>${r.n}</td></tr>`).join('')}</tbody></table></div>` : ''}
     <div class="dq-form">
       ${group('Theriome Aristotle+', 'Enter the z-score shown under each metabolite card. Leave blank if not reported.', DQ_IN.filter(x => x.test === 'ar'))}
-      ${group('SpectraCell', 'The three-level call only. Never the printed number: deficient results are clipped at the cutoff.', DQ_IN.filter(x => x.test === 'sc'))}
+      ${group('SpectraCell', UI.scNote || '', DQ_IN.filter(x => x.test === 'sc'))}
       ${group('Mosaic TOXDetect', "The report's own colour bands. Low is under the 75th percentile, moderate is 75th to 95th, high is above.", DQ_IN.filter(x => x.test === 'tox'))}
       <div class="dq-g wide"><h4>Drainage and sample trust</h4><p class="sub-note">The osteopath score and anything that makes the labs less trustworthy.</p>
         <div class="dq-f-grid">
@@ -2724,7 +2725,7 @@ function vDetox() {
     const flips = g.filter(x => x.refFlip).length;
     return `<details><summary><span class="dq-s"><b>${esc(r.name)}</b><small>${esc(r.text)}</small></span><span class="dq-n">${plural(g.length, 'variant')}, ${g.filter(x => x.w > 0 && !x.unverified).length} scored${g.some(x => x.unverified) ? ', review pending' : ''}</span>${I.chev}</summary><div class="acc-b dq-b">
       ${g.length ? tbl([['Gene'], ['Variant'], ['Risk allele'], ['Effect and interactions', 'dq-w'], ['Nutrients'], ['Evidence'], ['Weight', 'r-c'], ['Sources']], g.map(row)) : '<p>No commonly tested variants that hold up. This route counts co-factors and load only.</p>'}
-      <p class="sub-note">The nutrients column lists what each enzyme needs chemically. It is not evidence that taking that nutrient improves anything. Enzyme co-factors in this route: ${esc(DQ_CO.filter(c => c.routes.includes(r.id)).map(c => c.name).join(', ') || 'none listed')}.${flips ? ` ${plural(flips, 'variant')} here carry the risk allele in the reference genome, so counting non-reference alleles scores them backwards.` : ''}</p>
+      <p class="sub-note">${esc(UI.nutNote || '')} Enzyme co-factors in this route: ${esc(DQ_CO.filter(c => c.routes.includes(r.id)).map(c => c.name).join(', ') || 'none listed')}.${flips ? ` ${plural(flips, 'variant')} here carry the risk allele in the reference genome, so counting non-reference alleles scores them backwards.` : ''}</p>
       ${R.list()}
     </div></details>`;
   }).join('');
@@ -2736,7 +2737,7 @@ function vDetox() {
     ${vDetoxModel(plan())}
     <section class="sec"><div class="sec-h"><h2>Inputs</h2><p>${DQ_INPUTS.length} sources</p></div>
       ${tbl([['Input'], ['Test'], ['How often'], ['Notes', 'dq-w']], DQ_INPUTS.map(x => `<tr><td><b>${esc(x[0])}</b></td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td class="dq-w">${esc(x[3] || '')}</td></tr>`))}</section>
-    <section class="sec"><div class="sec-h"><h2>Genes by route</h2><p>${plural(DQ_GENES.filter(g => g.w > 0 && !g.unverified).length, 'variant')} scored of ${DQ_GENES.length} in ${DQ_ROUTES.length} routes</p></div><div class="acc dq-acc">${routes}</div><p class="sub-note dq-note">Four entries cannot come from a SNP chip at all: the GSTM1 and GSTT1 deletions need a copy-number test, and the GCLC and HMOX1 repeats need a length test. A blank there is not a negative result. Risk alleles use the common clinical names, with the plus-strand letter next to them. Raw data files, for example from 23andMe, report the plus strand. Variants with weight 0 are listed because they are commonly tested, but the evidence does not support scoring them.</p></section>
+    <section class="sec"><div class="sec-h"><h2>Genes by route</h2><p>${plural(DQ_GENES.filter(g => g.w > 0 && !g.unverified).length, 'variant')} scored of ${DQ_GENES.length} in ${DQ_ROUTES.length} routes</p></div><div class="acc dq-acc">${routes}</div><p class="sub-note dq-note">${esc(UI.chipNote || '')}</p></section>
     <section class="sec"><div class="sec-h"><h2>Gene combinations</h2><p>Count more together than apart</p></div>
       ${tbl([['Combination'], ['Route'], ['Why', 'dq-w'], ['Sources']], DQ_COMBOS.map(x => `<tr><td><b>${esc(x.genes)}</b></td><td>${esc(rtNames([x.route]))}</td><td class="dq-w">${esc(x.text)}</td><td>${RB.cell(x.src)}</td></tr>`))}${RB.list()}</section>
     <section class="sec"><div class="sec-h"><h2>Co-factors, nutrients and load</h2><p>What the tests measure, and how much each measure is worth</p></div><div class="acc dq-acc">${''}
