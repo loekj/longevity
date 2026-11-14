@@ -48,6 +48,9 @@ input,select,textarea{font:inherit;color:inherit;margin:0}
 .L-op{--c:var(--op);--s:var(--op-s);--k:var(--op-k)}
 .L-fr{--c:var(--fr);--s:var(--fr-s);--k:var(--fr-k)}
 .L-nt{--c:var(--nt);--s:var(--nt-s);--k:var(--nt-k)}
+.c-bad{--s:var(--bad-soft);--k:var(--bad)}
+.c-warn{--s:#FDF3E2;--k:var(--warn)}
+.c-ok{--s:#E8F5EC;--k:var(--ok)}
 
 /* shell */
 .app{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100vh;background:linear-gradient(90deg,var(--rail) 0 243px,var(--line) 243px 244px,var(--paper) 244px 100%)}
@@ -390,6 +393,16 @@ h1 .ver{font-size:13px;vertical-align:6px}
 .dq-conf{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink-2)}
 .dq-conf b{color:var(--ink);font-weight:600}
 .dq-warn{color:var(--warn)}
+.bw-q{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:9px;font-size:13.5px}
+.bw-q li{padding-left:4px}
+.bw-q small{display:block;font-size:11.5px;color:var(--ink-2);line-height:1.45;margin-top:2px}
+.bw-h{font-size:14px;font-weight:600;margin:26px 0 10px}
+.bw-h+.sub-note{margin:-6px 0 12px}
+.bw-dl{display:grid;grid-template-columns:minmax(150px,auto) 1fr;gap:1px 20px;font-size:13px;margin:0}
+.bw-dl dt{font-weight:600;color:var(--ink);padding:6px 0;border-top:1px solid var(--line-soft)}
+.bw-dl dd{margin:0;padding:6px 0;color:var(--ink-2);line-height:1.5;border-top:1px solid var(--line-soft)}
+.bw-dl dt:first-of-type,.bw-dl dd:first-of-type{border-top:0}
+@media(max-width:620px){.bw-dl{grid-template-columns:1fr}.bw-dl dd{padding-top:0;border-top:0}}
 .dq-find{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px 34px;margin-bottom:22px}
 .dq-fg h4{font-size:13px;font-weight:600;margin-bottom:8px}
 .dq-fg .empty{font-size:13px;color:var(--ink-3);margin:0}
@@ -677,10 +690,15 @@ const PEOPLE = [
   { id: 'moorcroft', net: true, name: 'Dr. Tom Moorcroft, DO', focus: 'Lyme doctor. Uses triple-antibiotic therapy next to natural treatments.', place: 'Origins of Health', web: 'https://www.originsofhealth.com/', cats: ['pathogens'] },
   { id: 'mavberg', net: true, name: 'Dr. med. Philip Mavberg', focus: 'INUSpheresis specialist: combines treatments with INUSpheresis and its specific filters, and tests the eluate. Microplastics and mycotoxins are coming soon to the test kits.', place: 'AYUS INUSpheresis Center, Basel, Switzerland', web: 'https://en.ayus.group/', cats: ['toxins'] },
   { id: 'knight', net: true, name: 'Dr. Andrew Knight, MD', focus: 'Cancer advising, best in the field. Reviews the diagnosis, treatment options and trials, and guides the care team. Does not treat: you keep your own doctors.', place: 'Knight Cancer Advising, Boulder, CO', web: 'https://www.canceradvising.com/', cats: [], notes: 'About $30,000 a month, for 3 months. The first 2 hours are free, to check the match and fit.' },
-  { id: 'ostrow', net: true, name: 'Dr. Gary Ostrow, MD, DO', focus: 'Osteopathy and neural therapy', place: 'New York, NY', web: 'https://idny.org/physicians/gary-ostrow/', cats: ['detox', 'regen'] },
-  { id: 'egerter', net: true, name: 'Dr. Alexander Egerter, DO', focus: 'Osteopath, best in the field. PRP, prolotherapy and neural therapy (also stellate ganglion block), with cranial osteopathy.', place: 'Prolotherapy SF, San Francisco, CA', web: 'https://www.prolotherapysf.com/', cats: ['detox', 'regen'] },
-  { id: 'marinescu', net: true, name: 'Dr. Tudor Marinescu, MD, PhD', focus: 'Osteopathic manual medicine (cranial and biodynamic), neural therapy and prolotherapy', place: 'Sedona, AZ', web: 'https://www.doctortudor.com/', cats: ['detox', 'regen'] },
-  { id: 'linn', net: true, name: 'Seth Linn', focus: 'Best bodywork. Specialized osteopath: traditional European manual osteopathy, a gentle approach. Not a physician, so no injections.', place: 'Mill Valley and Sacramento, CA', web: 'https://sethlinn.com/', cats: ['detox', 'regen'] },
+  { id: 'ostrow', net: true, name: 'Dr. Gary Ostrow, MD, DO', focus: 'Osteopathy and neural therapy', place: 'New York, NY', web: 'https://idny.org/physicians/gary-ostrow/', cats: ['detox', 'regen'], cred: 'do', mod: ['neural'] },
+  { id: 'egerter', net: true, name: 'Dr. Alexander Egerter, DO', focus: 'Osteopath, best in the field. PRP, prolotherapy and neural therapy (also stellate ganglion block), with cranial osteopathy.', place: 'Prolotherapy SF, San Francisco, CA', web: 'https://www.prolotherapysf.com/', cats: ['detox', 'regen'], cred: 'do', mod: ['neural', 'prolo', 'prp', 'cranial'], notes: 'The injection-based one. Also listed at Gordon Medical, San Rafael, where he is the provider who does osteopathic manipulation.' },
+  { id: 'marinescu', net: true, name: 'Dr. Tudor Marinescu, MD, PhD', focus: 'Osteopathic manual medicine (cranial and biodynamic), neural therapy and prolotherapy', place: 'Sedona, AZ', web: 'https://www.doctortudor.com/', cats: ['detox', 'regen'], cred: 'md', mod: ['cranial', 'biody', 'neural', 'prolo'] },
+  { id: 'linn', net: true, name: 'Seth Linn', focus: 'Best bodywork, and the only approach that has worked for me. Mechanical Link (LMO), the French method: a gentle approach, no thrust. Not a physician, so no injections.', place: 'Mill Valley and Sacramento, CA', web: 'https://sethlinn.com/', cats: ['detox', 'regen'], cred: 'npo', mod: ['lmo'],
+    notes: 'My note was "one of only 8 in the US who graduated from The Mechanical Link". Checked: the LMO organisation\u2019s own directory lists 5 practitioners in the United States, and his Mill Valley address is one of them, out of 137 worldwide. No source anywhere uses the number 8. LMO also awards no diploma, only a postgraduate course series, so there is nothing to graduate from. He trained at the Canadian College of Osteopathy and holds a 2008 Montreal diploma in osteopathic manual practice. His own site states he is a non-physician osteopath and massage therapist, that California reserves the title DO for osteopathic physicians, and that he does not perform osteopathic or chiropractic manipulation. Aggregator sites calling him a DO are wrong.' },
+  { id: 'gavzer', net: true, name: 'Jonathan Gavzer, LAc, AFMC', focus: 'Acupuncture and functional medicine, with hands-on manual work alongside. Licensed acupuncturist since 1989.', place: 'Gordon Medical Associates, San Rafael, CA', web: 'https://gordonmedical.com/our-practitioners/', cats: ['pathogens', 'mind'], cred: 'lac', mod: ['acu'],
+    notes: 'My note called him an acupuncturist and osteopath. Checked: he is not an osteopath and holds no DO. California acupuncture licence 3303. AFMC is Advanced Functional Medicine Clinician, a private trademarked credential from the Kharrazian Institute, not a licence or a degree. His clinic describes "advanced manual therapies" without naming a method. The osteopathic manipulation at that same clinic is done by Alex Egerter, DO, which is the likely source of the mix-up. He has no website of his own: the dr-leonardo.com page is an unclaimed auto-generated listing. Listed addresses disagree, and San Rafael is the best-sourced current one.' },
+  { id: 'zabelin', net: true, name: 'Dr. Michael Zabelin, DC', focus: 'NUCCA upper cervical chiropractic: X-ray measured, calculated correction, low force and no twisting. The traditional, imaging-led end of the network.', place: 'Align Spinal Care, 3014 Fillmore St, San Francisco, CA', web: 'https://nucca.org/directory/dr-michael-zabelin/', cats: ['detox'], cred: 'dc', mod: ['nucca'],
+    notes: 'Board certified in the NUCCA directory, currently NUCCA treasurer, past president, and a basic-course instructor at Palmer College and Life Chiropractic College West. California chiropractic licence 15446. Phone 415-931-5000. His graduation year and certification year could not be confirmed from a first-party source.' },
   { id: 'fox', net: true, name: 'Dr. Terri Rebibo Fox, MD', focus: 'Mold treatment specialist: mold toxicity and CIRS, also Lyme', place: 'Boulder Holistic, Boulder, CO', web: 'https://boulderholistic.com/meet-our-team/dr-terri-rebibo-fox/', cats: ['toxins', 'pathogens'] },
   { id: 'dennis', net: true, name: 'Dr. Donald Dennis, MD', focus: 'ENT surgeon for mycotoxins and chronic fungal sinusitis (fungus balls). Does the best surgeries to clean out fungal debris. Uses agar-plate testing to see mold reactivity.', place: 'Atlanta, GA', web: 'https://www.drdennisatlantaent.com/', cats: ['pathogens', 'toxins'], notes: 'His 2003 paper aims for 0 to 4 mold colonies on a 1-hour agar plate in the home air. His website was last updated in 2020: confirm that he still sees patients. Phone: (404) 355-1312.' },
   { id: 'savage', net: true, name: 'Dr. Paul Savage, MD', focus: 'Plasma exchange (TPE) and IVIG to remove toxins. Mold protocols and more.', place: 'MDLifespan, Chicago, IL', web: 'https://mdlifespan.com/', cats: ['toxins'], notes: 'A TPE series is usually 2 to 8 sessions. A full session uses about 9 to 12 bottles of albumin.' },
@@ -701,6 +719,104 @@ const PEOPLE = [
   { id: 'trevor', net: false, name: 'Fasting with Trevor', focus: 'Long dry fasts, documented on Instagram', place: '', cats: ['cellular'] },
   { id: 'wolfe', net: false, name: 'Yannick Wolfe', focus: 'Dry Fasting Club and the Scorch Protocol', place: '', cats: ['cellular'] },
 ];
+
+/* Manual therapy approaches, so the bodywork people can be told apart. The job title says little:
+   what matters is which approach someone actually uses and what their licence lets them do.
+   ev: how well the approach itself is tested in people. none | weak | mixed | against | nr (not reviewed here). */
+const BW = [
+  { id: 'lmo', name: 'Mechanical Link', full: 'Lien Mécanique Ostéopathique (LMO)', from: 'France, Paul Chauffour, DO, by 1978, with Eric Prat, DO, from 1990',
+    what: 'Light tension tests on one structure after another, then an inhibitory balance test that ranks them against each other to find a single primary lesion. The correction is a very short finger impulse against the tissue, called a recoil. No thrust, no twisting, no cracking.',
+    ev: 'none', evText: 'No controlled trial and no peer-reviewed reliability study. A PubMed search for the technique returns nothing. The evidence base is the founders’ textbook and course manuals. The one reliability study the course materials cite is a 2009 Swiss masters thesis that could not be located.',
+    note: 'Taught as a postgraduate course series (LMO 1 to 6, then Master 1 to 4), not as a diploma, so there is nothing to graduate from. The organisation’s own directory lists 137 practitioners worldwide and 5 in the United States.',
+    src: [{ t: 'LMO association, history and founders', u: 'https://lmosteo.com/en/historic' }, { t: 'LMO association, the method', u: 'https://lmosteo.com/en/more-about-mechanical-link' }, { t: 'LMO association, practitioner directory', u: 'https://lmosteo.com/en/find-a-practitioner' }, { t: 'Chauffour and Prat, Mechanical Link, North Atlantic Books 2002', u: 'https://search.worldcat.org/title/50755047' }] },
+  { id: 'nucca', name: 'NUCCA upper cervical', full: 'National Upper Cervical Chiropractic Association technique', from: 'United States, Ralph Gregory, DC, and John Grostic, DC, from 1941; the association founded 1966',
+    what: 'A three-view X-ray series of the top of the neck, taken in a head-holding frame, is marked up by hand to measure how far the first vertebra sits off centre, in quarter-degree steps. That measurement sets the exact direction of one low-force correction delivered by hand. No twisting, popping or cracking. Posture checks are then used for follow-up so the X-rays are not repeated.',
+    ev: 'weak', evText: 'One sham-controlled pilot trial in 50 people with early high blood pressure found a large drop in blood pressure, and no replication has appeared in the 19 years since. A later 11-person migraine study was uncontrolled and its main outcome was negative, although symptom scores improved. A reliability study of the X-ray mark-up got excellent agreement, but used only two specially trained examiners and hand-picked high-quality films, so it does not show what ordinary practice looks like. No systematic review of the technique exists.',
+    note: 'The imaging is the distinguishing feature: the correction is calculated, not judged by feel.',
+    src: [{ t: 'NUCCA, what the technique is', u: 'https://nucca.org/what-is-nucca/' }, { t: 'NUCCA standards of care and practice (PDF)', u: 'https://nucca.org/wp-content/uploads/2019/10/NUCCA_StandardsOFCareAndPractice_102519.pdf' }, { t: 'Bakris 2007, sham-controlled pilot in hypertension, n=50', u: 'https://pubmed.ncbi.nlm.nih.gov/17252032/' }, { t: 'Woodfield 2015, uncontrolled migraine pilot, n=11, primary outcome negative', u: 'https://pubmed.ncbi.nlm.nih.gov/26783523/' }, { t: 'Landholm-Duvall 2023, inter-examiner agreement on the X-ray analysis', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10461146/' }] },
+  { id: 'cranial', name: 'Cranial and craniosacral', full: 'Osteopathy in the cranial field; CranioSacral Therapy', from: 'United States, William Garner Sutherland, DO, from about 1899; renamed and taught to non-osteopaths by John Upledger, DO, from the 1970s',
+    what: 'Very light sustained contact, often only a few grams, usually at the head, the sacrum or the feet. The practitioner reports feeling a slow rhythm and waits for the tissue to correct itself, rather than moving anything.',
+    ev: 'against', evText: 'The strongest evidence is negative and consistent. Two examiners feeling for the same rhythm at the same time do not agree with each other, with agreement scores at or below chance. A 2016 systematic review called the diagnostic procedures unreliable in many ways. A 2024 meta-analysis of 15 trials found no meaningful effect on pain or disability in headache, neck pain, low back pain, pelvic girdle pain or fibromyalgia, and no effect in infants. A separate 2024 meta-analysis of 24 trials agreed. No study has shown that manual pressure can move the joints between adult skull bones at all.',
+    note: 'Several people in this network use cranial work alongside other methods. Worth separating from what they do that is better supported.',
+    src: [{ t: 'Guillaud 2016, reliability and efficacy of cranial osteopathy, systematic review', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5147986/' }, { t: 'Ceballos-Laita 2024, craniosacral therapy meta-analysis', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10970181/' }, { t: 'Osteopathic craniosacral techniques, meta-analysis of 24 trials, 2024', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11487524/' }, { t: 'Green 1999, biological plausibility and examiner agreement', u: 'https://pubmed.ncbi.nlm.nih.gov/10709302/' }] },
+  { id: 'biody', name: 'Biodynamic osteopathy', full: 'Biodynamic osteopathy in the cranial field', from: 'United States, James Jealous, DO, from the early 1980s, drawing on the German embryologist Erich Blechschmidt',
+    what: 'A deliberately non-interventionist form of cranial work. The practitioner is taught to orient to much slower rhythms and to stillness, and not to try to correct anything.',
+    ev: 'none', evText: 'No controlled trial or systematic review of this approach as a distinct thing. The only peer-reviewed writing on it is descriptive. The cranial evidence above is the nearest proxy, and because this approach disclaims specific correction it is arguably harder to test, not easier.',
+    note: 'Who coined the name is disputed between James Jealous and Rollin Becker, DO.',
+    src: [{ t: 'McPartland and Skinner 2005, the biodynamic model, Explore', u: 'https://www.sciencedirect.com/science/article/abs/pii/S1550830704000060' }] },
+  { id: 'visceral', name: 'Visceral manipulation', full: 'Visceral Manipulation, the Barral method', from: 'France, Jean-Pierre Barral, DO, named in the 1970s; Barral Institute founded 1987',
+    what: 'Light hands-on contact through the belly or chest wall, with the stated aim of restoring movement of the organs relative to each other and to their fascial attachments. Slow sustained glides and holds, no thrusts.',
+    ev: 'against', evText: 'A 2018 systematic review found the diagnostic techniques unreliable, and the least biased efficacy study showed no difference on its main outcome. A 2024 meta-analysis concluded the approach produces no clinical benefit for any condition tested, musculoskeletal or otherwise. For low back pain specifically, pain, disability and physical function all showed no improvement.',
+    note: '',
+    src: [{ t: 'Guillaud 2018, reliability and efficacy of visceral osteopathy, systematic review', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5816506/' }, { t: 'Ceballos-Laita 2024, visceral osteopathy meta-analysis', u: 'https://www.sciencedirect.com/science/article/abs/pii/S1746068924000221' }] },
+  { id: 'neural', name: 'Neural therapy', full: 'Neuraltherapie nach Huneke', from: 'Germany, Ferdinand and Walter Huneke, from 1925',
+    what: 'Small doses of a short-acting local anaesthetic, usually procaine or lidocaine, injected into old scars, trigger points, nerve ganglia or glands. The idea is that a distant scar or focus, called an interference field, drives symptoms elsewhere.',
+    ev: 'none', evText: 'The main review written by its own proponents concedes there are no randomised trials. The most recent synthesis is a scoping review by affiliated authors that does not grade the evidence. Pointing the other way, a 2025 BMJ expert panel strongly recommends against local-anaesthetic injection for long-term spine pain outside research.',
+    note: 'Requires a licence that permits injection, so a non-physician osteopath cannot do it.',
+    src: [{ t: 'Weinschenk 2012, neural therapy review, concedes no randomised trials', u: 'https://doi.org/10.1016/j.arthe.2012.12.004' }, { t: 'Vinyes 2023, scoping review, J Clin Med', u: 'https://www.mdpi.com/2077-0383/12/23/7221' }, { t: 'BMJ Rapid Recommendations 2025, against injections for chronic spine pain', u: 'https://bmjgroup.com/back-pain-recommendations/' }] },
+  { id: 'prolo', name: 'Prolotherapy', full: 'Prolotherapy, usually hypertonic dextrose', from: 'United States, mid 20th century',
+    what: 'Repeated injection of an irritant, usually concentrated sugar solution, into ligaments, tendon attachments or joints, to provoke a healing response.',
+    ev: 'mixed', evText: 'The 2019 American College of Rheumatology guideline conditionally recommends against it for knee and hip osteoarthritis, citing few small trials, small effects and protocols that vary widely. Positive meta-analyses exist but are at high risk of bias. Secondary sources claiming a rheumatology endorsement for knee osteoarthritis have it backwards.',
+    note: 'Requires a licence that permits injection.',
+    src: [{ t: 'ACR and Arthritis Foundation 2019 guideline, knee and hip OA', u: 'https://doi.org/10.1002/art.41142' }, { t: 'Khateri 2024 meta-analysis, positive but high risk of bias', u: 'https://onlinelibrary.wiley.com/doi/10.1002/hsr2.2145' }] },
+  { id: 'prp', name: 'PRP', full: 'Platelet-rich plasma injection', from: 'Autologous blood product, in orthopaedic use since the 1990s',
+    what: 'Your own blood is spun down to concentrate the platelets, and the concentrate is injected into a joint or tendon.',
+    ev: 'against', evText: 'The best single trial, RESTORE, was triple-blind with 288 people over 12 months and found PRP no better than saline for knee pain or cartilage volume. The 2019 American College of Rheumatology guideline strongly recommends against it for knee and hip osteoarthritis, largely because preparations are not standardised. The open counter-argument is dose: RESTORE used a weak concentrate, and a 2025 meta-analysis of 18 trials reported benefit.',
+    note: 'Requires a licence that permits injection.',
+    src: [{ t: 'Bennell 2021, RESTORE trial, JAMA, PRP no better than saline', u: 'https://doi.org/10.1001/jama.2021.19415' }, { t: 'ACR and Arthritis Foundation 2019 guideline, strongly against for knee and hip OA', u: 'https://doi.org/10.1002/art.41142' }] },
+  { id: 'acu', name: 'Acupuncture', full: 'Traditional East Asian acupuncture', from: 'China',
+    what: 'Fine needles at defined points, often with herbs, cupping or dietary advice alongside.',
+    ev: 'nr', evText: 'Not reviewed on this page. Judge it on its own evidence, which is large, contested and condition-specific, rather than on anything in this table.',
+    note: 'In the United States a licensed acupuncturist is licensed state by state, commonly with national certification. Scope does not include prescribing.',
+    src: [] },
+];
+const BWM = Object.fromEntries(BW.map(x => [x.id, x]));
+/* Licence classes. The same job title carries different legal powers in different countries, and
+   sometimes in different states, so this is what decides whether a person may inject, prescribe or
+   order imaging. inject: may give injections under that licence in its home country. */
+const CRED = [
+  { id: 'do', name: 'DO, osteopathic physician', short: 'Physician (DO)', inject: true,
+    us: 'A full, unlimited physician licence for practice and surgery in all 50 states and DC. The statutory definition of the job covers diagnosis, treatment, operations and prescribing, so injections, imaging orders and prescriptions all sit inside the licence. Licensure requires a US osteopathic college approved by the state medical board, and no foreign programme qualifies anyone for it.',
+    eu: 'There is no European equivalent of this licence. European osteopaths are not physicians. A US DO who wants to work in Europe is handled as a foreign-trained physician, country by country, not as an osteopath.',
+    src: [{ t: 'AAOE: all 50 states and DC grant full unlimited physician licensure to osteopathic physicians', u: 'https://aaoe-net.org/about.html' }, { t: 'Florida Statutes 459.003, statutory definition includes operations and prescribing', u: 'https://www.flsenate.gov/Laws/Statutes/2023/459.003' }, { t: 'Osteopathic International Alliance 2026 global review (PDF)', u: 'https://oialliance.org/wp-content/uploads/2026/04/2026-OIA-Full-Global-Review-Final-4-18-26.pdf' }] },
+  { id: 'md', name: 'MD with manual medicine training', short: 'Physician (MD)', inject: true,
+    us: 'A full medical licence already covers everything the osteopathic physician licence does: prescribing, surgery, injections and imaging orders. Osteopathic manual training taken by an MD is a postgraduate course, not a separate licence and not separately regulated, so the scope comes from the medical licence and not from the manual training.',
+    eu: 'Same principle. In the countries that reserve osteopathic technique to medical doctors, a physician is the only person who may use it at all. On 2013 data that applied to Bulgaria, Latvia, Lithuania and Estonia.',
+    src: [{ t: 'Osteopathic International Alliance, Stage 2 report (PDF)', u: 'https://oialliance.org/wp-content/uploads/2014/01/OIA-Stage-2-Report.pdf' }] },
+  { id: 'npo', name: 'Non-physician osteopath', short: 'Manual therapy only', inject: false,
+    us: 'No licence for this exists anywhere in the United States, and a foreign osteopathy qualification does not make anyone eligible for one. Ten states run a safe harbour that lets unlicensed complementary practitioners work legally, but the exclusions usually cover exactly this work: Minnesota’s carve-out excludes manipulation of joints and the spine outright, and both Minnesota and California exclude anything that punctures the skin or uses X-rays. California went further in 2026: AB 1703 makes it a misdemeanour for anyone not licensed by the state Osteopathic Medical Board to use osteopathic titles or to perform osteopathic manipulative treatment, aimed explicitly at internationally trained practitioners advertising credentials like DO (CAN). Utah allows an earned DO to use the letters only when followed by Not Licensed in the same size lettering. The net position: no injections, no imaging orders, no prescribing, no use of the title, and whether the manual work itself is lawful depends on the state.',
+    eu: 'This is the normal case in Europe, and a properly regulated profession in 12 countries: Cyprus, Denmark, Finland, France, Iceland, Liechtenstein, Luxembourg, Malta, Norway, Portugal, Switzerland and the UK. Still not physicians, and no prescribing anywhere. The UK makes the title a criminal offence if you are not registered, and its regulator states injections are not part of osteopathic training, so an injection needs a prescriber’s written direction. France reserves the title by decree and caps the acts: no gynaecological or pelvic work, and prior physician clearance before cervical manipulation or any work on babies under 6 months. Luxembourg sets the same two limits. Switzerland is the strongest position in Europe, a federally regulated master’s-level profession with direct access. Not regulated and the title not protected in Austria, Belgium, Germany, Ireland, the Netherlands, Poland and Spain, and in Germany and Spain you must hold some other health qualification first.',
+    src: [{ t: 'California Osteopathic Medical Board: foreign-trained osteopaths are ineligible for licensure (PDF)', u: 'https://www.ombc.ca.gov/activity/20260423_mat_17.pdf' }, { t: 'California AB 1703 signed, 2026: titles and manipulation restricted', u: 'https://osteopathic.org/2026/09/30/opsc-and-aoa-applaud-california-for-protecting-patients-and-osteopathic-truth-in-advertising/' }, { t: 'Ijaz and Carrie 2023, the ten US safe-harbour states', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10411782/' }, { t: 'Minnesota Statutes 146A.01, safe harbour excludes joint and spinal manipulation', u: 'https://www.revisor.mn.gov/statutes/cite/146A.01' }, { t: 'Utah Code 58-68-102, the Not Licensed lettering rule (PDF)', u: 'https://le.utah.gov/xcode/Title58/Chapter68/C58-68_1800010118000101.pdf' }, { t: 'Osteopathy Europe, regulation of the profession in Europe, 3rd ed 2023 (PDF)', u: 'https://osteopathyeurope.org/wp-content/uploads/2024/10/Regulation-of-the-Osteopathic-Profession-in-Europe-Third-Edition-October-2023.pdf' }, { t: 'Osteopaths Act 1993 section 32, criminal title protection in the UK', u: 'https://www.legislation.gov.uk/ukpga/1993/21/section/32' }, { t: 'General Osteopathic Council guidance on injections: osteopaths cannot prescribe', u: 'https://www.osteopathy.org.uk/standards/guidance-for-osteopaths/injections/' }, { t: 'Décret 2007-435, France: prohibited acts and required physician clearance', u: 'https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000006726911' }, { t: 'Swiss GDK: osteopathy under the Health Professions Act, direct access', u: 'https://www.gdk-cds.ch/de/gesundheitsberufe/osteopathie' }] },
+  { id: 'dc', name: 'DC, chiropractor', short: 'Chiropractor', inject: false,
+    us: 'Licensed in all 50 states and DC. Diagnostic X-ray is inside the scope, for diagnosis only, and several states also allow ordering MRI and CT for diagnosis. There is no general prescribing right: in 90 percent or more of jurisdictions, limited prescription rights and minor surgery both sit outside the scope. New Mexico is the one real exception, with a certified advanced-practice tier that may prescribe and inject from a defined list that holds no controlled substances. A few states allow narrow injection rights, Oklahoma for nutrients and Idaho with a clinical nutrition certificate, while Oregon expressly bars anything that penetrates the skin. One practical limit regardless of state law: Medicare pays a chiropractor only for manual spinal manipulation, and will not pay for imaging or other services they order.',
+    eu: 'Regulated by statute in the UK, Denmark, Norway, Sweden, Finland, Iceland, Malta, Portugal, Cyprus, Liechtenstein and Switzerland. Switzerland is the standout and the only verified prescribing right in Europe: chiropractic is one of five university medical professions, and basic insurance reimburses chiropractor-prescribed lab tests, a defined medicines list, imaging including MRI and CT, and physiotherapy. Norway’s referral, sick-leave and radiology rights come from a separate add-on credential, not from the licence. The UK gives no prescribing at all, and its regulator sets no scope of practice and neither approves nor prohibits techniques. France reserves the title but caps the acts to external musculoskeletal work, with no prescribing and no imaging rights. Named in statute but never actually implemented in Italy and Belgium, so there is no register and no effective protected title. No regulation at all in Germany, Spain and the Netherlands. Illegal for non-physicians in Austria, Estonia, Greece and Hungary. No European jurisdiction was found that grants chiropractors injection rights.',
+    src: [{ t: 'US Bureau of Labor Statistics: every state requires chiropractors to be licensed', u: 'https://www.bls.gov/ooh/healthcare/chiropractors.htm' }, { t: 'Chang 2014, chiropractic scope of practice across jurisdictions', u: 'https://chiro.org/LINKS/ABSTRACTS/The_Chiropractic_Scope_of_Practice.shtml' }, { t: 'Utah Code 58-73-601, X-ray and advanced imaging for diagnosis only (PDF)', u: 'https://le.utah.gov/xcode/Title58/Chapter73/C58-73_1800010118000101.pdf' }, { t: 'New Mexico HB 14 2009, advanced practice chiropractic prescribing list (PDF)', u: 'https://www.nmlegis.gov/Sessions/09%20Regular/final/HB0014.pdf' }, { t: 'Oregon ORS 684.025, no administration by penetration of the skin', u: 'https://www.oregonlegislature.gov/bills_laws/ors/ors684.html' }, { t: '42 CFR 410.21, Medicare pays only for manual spinal manipulation', u: 'https://www.govinfo.gov/content/pkg/CFR-2023-title42-vol2/xml/CFR-2023-title42-vol2-sec410-21.xml' }, { t: 'Chiropractors Act 1994 section 32, criminal title protection in the UK', u: 'https://www.legislation.gov.uk/ukpga/1994/17/section/32' }, { t: 'Swiss Medical Professions Act, chiropractic as a university medical profession (PDF)', u: 'https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2007/537/20240701/de/pdf-a/fedlex-data-admin-ch-eli-cc-2007-537-20240701-de-pdf-a.pdf' }, { t: 'Swiss KLV Art 4, what a chiropractor may prescribe and have reimbursed (PDF)', u: 'https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1995/4964_4964_4964/20260801/de/pdf-a/fedlex-data-admin-ch-eli-cc-1995-4964_4964_4964-20260801-de-pdf-a.pdf' }, { t: 'Stochkendahl 2019, global chiropractic regulation, including the four countries where it is illegal', u: 'https://chiromt.biomedcentral.com/articles/10.1186/s12998-019-0255-x' }, { t: 'Décret 2011-32, France: chiropractic acts capped, no prescribing or imaging', u: 'https://www.legifrance.gouv.fr/loda/id/JORFTEXT000023387301' }] },
+  { id: 'pt', name: 'Physiotherapist with manual therapy', short: 'Physiotherapist', inject: false,
+    us: 'Licensed in all 50 states and DC, with direct access everywhere as of 1 July 2025, though 29 states and DC make it provisional rather than unrestricted. No prescribing and, in most states, no ordering of labs. Imaging orders are allowed in roughly 10 states and DC. Spinal manipulation is in scope in most states, needs a referral in Indiana, and is prohibited in Tennessee. Dry needling is permitted in 41 states and DC, prohibited in California, Hawaii and New York, and unaddressed in 6 more. Medicare adds a catch: the patient must still be under a physician’s care, shown by the physician certifying the treatment plan, so no referral needed is a licensing statement and not a payment one.',
+    eu: 'Regulated country by country and not an automatically recognised EU profession, so a qualification does not travel. Direct access is full in about a quarter of countries, private-only in about half, and not allowed in the rest: Germany still needs a physician’s prescription for reimbursement and France allows direct access only inside defined structures and only for 8 sessions. The striking inversion is the UK, where physiotherapists have had independent prescribing since 2013, covering any licensed medicine within their competence plus seven controlled drugs, which is more prescribing power than any European osteopath or chiropractor has except in Switzerland. The UK protects the title only, with no reserved activities.',
+    src: [{ t: 'APTA state of direct access 2025 (PDF)', u: 'https://www.apta.org/contentassets/6f37221cc8cc4087ab79aaf206d8dee8/apta-state-of-direct-access-2025-final-1.pdf' }, { t: 'South Carolina Title 40 ch 45, no prescribing and no ordering labs', u: 'https://www.scstatehouse.gov/code/t40c045.php' }, { t: 'APTA dry needling by state, as reproduced in Pennsylvania legislative testimony (PDF)', u: 'https://www.palegis.us/house/committees/committee-archives/archive-file?file=2026_0784_0003_TSTMNY.pdf' }, { t: 'UK Human Medicines (Amendment) Regulations 2013, physiotherapist independent prescribing', u: 'https://www.legislation.gov.uk/uksi/2013/1855' }, { t: 'HCPC: protected titles, no reserved activities', u: 'https://www.hcpc-uk.org/about-us/who-we-regulate/the-professions/' }, { t: 'World Physiotherapy Europe census 2023, direct access (PDF)', u: 'https://world.physio/sites/default/files/2024-01/AMC2023-Europe.pdf' }] },
+  { id: 'lac', name: 'LAc, licensed acupuncturist', short: 'Acupuncturist', inject: false,
+    us: 'Licensed in 47 states and DC. Three states do not license it: Alabama allows only physicians to practise it, Oklahoma has no acupuncture law at all, and South Dakota does not license. No state grants any drug-prescribing power, though 10 states allow injection therapy. Only California and Florida expressly allow ordering imaging or labs; most states are silent. National certification (NCCAOM, renamed NCBAHM in 2026) is a private credential, not a licence, and California runs its own exam instead. Chinese herbs sit inside the licence in most states but need a separate credential in 8. Medicare does not let an acupuncturist bill on their own: it covers acupuncture only for long-term low back pain, and only with the acupuncturist working under a doctor\u2019s supervision.',
+    eu: 'There is no European standard at all, and acupuncturist is not one of the professions with automatic EU recognition, so the picture is country by country. Physician-only in France (midwives may do obstetric acupuncture with a specific diploma) and in Italy. Expressly open in Denmark, whose law states that anyone may perform needle acupuncture, with extra rules for the chest and a teaching-hours requirement for non-authorised practitioners. Open with limits in Norway (serious illness only alongside the patient\u2019s doctor) and Sweden (no children under 8). Germany has two separate routes: a Heilpraktiker may needle with no mandated training but is never reimbursed, while a physician needs a 200-hour qualification and is reimbursed only for long-term low back pain and knee osteoarthritis. In the UK it is not a regulated profession and the title is not protected, so licensing is local: adoptive premises registration in most of England, a special treatment licence in London boroughs, and mandatory licensing in Wales since 29 November 2024. Spain is contested, and Austria has no lay route. The one pan-European survey is from 2012 and found it a regulated profession in only Malta and Switzerland.',
+    src: [{ t: 'Utah Office of Professional Licensure Review, 2025 periodic review of acupuncture (PDF)', u: 'https://commerce.utah.gov/wp-content/uploads/2026/01/Acupuncture-Report.pdf' }, { t: 'NCCAOM certification handbook: certification is not a licence (PDF)', u: 'https://ncbahm.org/wp-content/uploads/2016/12/Certification-Handbook.pdf' }, { t: 'Florida Statutes 457.102, acupuncture defined as primary health care', u: 'https://www.flsenate.gov/laws/statutes/2025/457.102' }, { t: 'CMS national coverage determination 30.3.3, acupuncture for chronic low back pain (PDF)', u: 'https://www.cms.gov/files/document/r10337ncd.pdf' }, { t: 'Conseil national de l\u2019Ordre des médecins: acupuncture is a medical act (PDF)', u: 'https://www.conseil-national.medecin.fr/sites/default/files/2025-05/cnom_psnc.pdf' }, { t: 'Danish Authorisation Act, section 74 a: anyone may perform needle acupuncture (PDF)', u: 'https://www.retsinformation.dk/api/pdf/244777' }, { t: 'Norwegian Act on alternative treatment, 2003-06-27-64', u: 'https://lovdata.no/dokument/NL/lov/2003-06-27-64' }, { t: 'German Bundestag research service: no training required for a Heilpraktiker permit (PDF)', u: 'https://www.bundestag.de/resource/blob/710020/WD-9-043-20-pdf.pdf' }, { t: 'Public Health (Wales) Act 2017 Part 4, acupuncture as a special procedure', u: 'https://www.legislation.gov.uk/anaw/2017/2/part/4' }, { t: 'NHS: which complementary practitioners must be registered', u: 'https://www.nhs.uk/conditions/acupuncture/' }, { t: 'CAMbrella 2012, legal status of CAM across 39 European countries (PDF)', u: 'https://cam-europe.eu/wp-content/uploads/2018/09/CAMbrella-WP2-part_1final.pdf' }] },
+];
+const CR = Object.fromEntries(CRED.map(x => [x.id, x]));
+/* Questions that establish what someone may actually do. The title does not answer any of them. */
+const ASK = [
+  ['What licence do you hold, where, and what is the number?', 'Then check the regulator’s own public register. Belonging to an association is not a licence.'],
+  ['Are you a physician?', 'In the US a DO is. A European-trained osteopath is not. The word osteopath does not separate them.'],
+  ['Where did you train, and does that qualification entitle you to a licence here?', 'This is the single question that separates a US osteopathic physician from an internationally trained manual osteopath.'],
+  ['Can you prescribe? If not, who writes the prescription?', 'Verified prescribing rights in Europe: Swiss chiropractors, and UK physiotherapists. US physicians can. US chiropractors cannot, except New Mexico’s advanced-practice tier.'],
+  ['Can you inject, and under whose authority?', 'Ask whether it is their own authority or a prescriber’s written direction, and whether injections were part of their qualifying training.'],
+  ['Can you order X-ray, MRI or blood tests, and who reads the result?', 'Swiss chiropractors can and are reimbursed. French chiropractors and osteopaths cannot. US physiotherapists can in about 10 states.'],
+  ['Is needling part of your licence, or does it need its own certificate?', 'It is gated separately for chiropractors in Florida and Texas, for physicians in New York, Virginia and Hawaii, and for herbs in eight US jurisdictions.'],
+  ['Will you manipulate my neck, and what screening happens first?', 'France and Luxembourg both require specific medical clearance before cervical thrust, and before any work on babies under 6 months.'],
+  ['If my problem turns out not to be musculoskeletal, what do you do?', 'A regulated practitioner has a duty to refer. The French decree makes it explicit.'],
+  ['Who do I complain to if this goes wrong?', 'If the answer is a trade association rather than a statutory regulator, there is no disciplinary route. That is the position for chiropractors in the Netherlands and Spain, and for osteopaths in Germany, Belgium and Austria.'],
+];
+
+
+const BW_EV = { none: ['Untested', 'bad'], weak: ['Weak', 'warn'], mixed: ['Mixed', 'warn'], against: ['Tested, no effect', 'bad'], nr: ['Not reviewed here', 'nt'] };
 
 /* Treatments. freq: key of FREQ. weeks: default length. n: sessions for freq "total".
    flags: history flags that suggest it. contra: safety flags that warn. */
@@ -1833,7 +1949,7 @@ function makePlan({ person = 'Me', start = nextMonday(), year = 1, template = 'f
   return p;
 }
 function seed() {
-  S = { v: 13, current: null, plans: [], people: PEOPLE.map(x => ({ notes: '', ...clone(x) })), edits: {}, custom: [] };
+  S = { v: 14, current: null, plans: [], people: PEOPLE.map(x => ({ notes: '', ...clone(x) })), edits: {}, custom: [] };
   rebuildLib();
   const p = makePlan();
   S.plans.push(p); S.current = p.id;
@@ -1927,6 +2043,20 @@ function normalize(st) {
   if ((+st.v || 1) < 13) {
     for (const p of st.plans) for (const id of ['dx-folate', 'dx-hcy']) if (!p.dx[id]) p.dx[id] = { on: true, status: 'todo', date: '', notes: '' };
     st.v = 13;
+  }
+  if ((+st.v || 1) < 14) {
+    // Bodywork people get an approach tag and a licence class. Two new practitioners.
+    for (const id of ['gavzer', 'zabelin']) if (!st.people.some(x => x.id === id)) st.people.push({ notes: '', ...clone(PEOPLE.find(x => x.id === id)) });
+    for (const x of st.people) {
+      const seed = PEOPLE.find(y => y.id === x.id);
+      if (!seed || !seed.mod) continue;
+      if (!x.mod) x.mod = clone(seed.mod);
+      if (!x.cred) x.cred = seed.cred;
+      // Linn's focus and notes were rewritten with the checked facts. Keep anything the user typed.
+      if (x.id === 'linn' && /^Best bodywork\. Specialized osteopath: /.test(x.focus || '')) x.focus = seed.focus;
+      if (seed.notes && !x.notes) x.notes = seed.notes;
+    }
+    st.v = 14;
   }
   if (!st.plans.some(p => p.id === st.current)) st.current = st.plans[0].id;
   return st;
@@ -2755,12 +2885,6 @@ function vDetox() {
   const VERD = { documented: 'Shown in people', partial: 'Part shown', inferred: 'Chemistry only', contradicted: 'Tested, failed' };
   const tbl = (head, rows) => `<div class="tbl-wrap"><table class="tbl dq"><thead><tr>${head.map(h => `<th${h[1] ? ` class="${h[1]}"` : ''}>${h[0]}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
   const needs = id => [...new Set(DQ_GENES.filter(g => (g.co || []).includes(id)).map(g => g.gene))].join(', ');
-  // Sources are numbered per section. Rows carry them inline as { t: citation, u: url }.
-  const mkRefs = () => { const order = []; return {
-    cell: list => `<span class="dq-src">${(list || []).map(r => { if (!r || !r.t) return '';
-      let i = order.findIndex(x => x.t === r.t && x.u === r.u); if (i < 0) { order.push(r); i = order.length - 1; }
-      return webUrl(r.u) ? `<a href="${esc(webUrl(r.u))}" target="_blank" rel="noopener noreferrer" title="${esc(r.t)}">${i + 1}</a>` : `<i title="${esc(r.t)}">${i + 1}</i>`; }).join('')}</span>`,
-    list: () => order.length ? `<ol class="dq-refs">${order.map(r => `<li>${webUrl(r.u) ? `<a href="${esc(webUrl(r.u))}" target="_blank" rel="noopener noreferrer">${esc(r.t)}</a>` : esc(r.t)}</li>`).join('')}</ol>` : '' }; };
   const routes = DQ_ROUTES.map(r => {
     const g = DQ_GENES.filter(x => x.route === r.id), R = mkRefs();
     const row = x => `<tr>
@@ -2926,14 +3050,68 @@ function saveEntry(form) {
 }
 
 /* ---------- network ---------- */
+// Sources are numbered per section. Rows carry them inline as { t: citation, u: url }.
+const mkRefs = () => { const order = []; return {
+    cell: list => `<span class="dq-src">${(list || []).map(r => { if (!r || !r.t) return '';
+      let i = order.findIndex(x => x.t === r.t && x.u === r.u); if (i < 0) { order.push(r); i = order.length - 1; }
+      return webUrl(r.u) ? `<a href="${esc(webUrl(r.u))}" target="_blank" rel="noopener noreferrer" title="${esc(r.t)}">${i + 1}</a>` : `<i title="${esc(r.t)}">${i + 1}</i>`; }).join('')}</span>`,
+    list: () => order.length ? `<ol class="dq-refs">${order.map(r => `<li>${webUrl(r.u) ? `<a href="${esc(webUrl(r.u))}" target="_blank" rel="noopener noreferrer">${esc(r.t)}</a>` : esc(r.t)}</li>`).join('')}</ol>` : '' }; };
 function vNetwork() {
   const net = S.people.filter(x => x.net), ref = S.people.filter(x => !x.net);
   const block = (title, list) => `<section class="sec"><div class="sec-h"><h2>${title}</h2><p>${plural(list.length, 'person', 'people')}</p></div>${list.length ? `<div class="rows">${list.map(personRow).join('')}</div>` : '<p class="empty">Nobody here yet.</p>'}</section>`;
   return `<div class="page">
     <header class="ph"><div><h1>Network</h1><p class="lede">The people behind the protocol. Keep notes on talks and follow-up work here.</p></div>
       <div class="actions"><button class="btn" data-act="person-new">${I.plus}Add person</button></div></header>
-    ${block('In network', net)}${block('Referenced in protocols', ref)}
+    ${block('In network', net)}${vBody(net)}${block('Referenced in protocols', ref)}
   </div>`;
+}
+/* Bodywork people side by side. The job title hides the differences, so compare the approach. */
+function vBody(net) {
+  const who = net.filter(x => (x.mod || []).length);
+  if (!who.length) return '';
+  const R = mkRefs();
+  const ev = id => { const [lbl, tone] = BW_EV[BWM[id].ev] || ['', 'nt']; return `<span class="chip ${tone === 'nt' ? '' : 'c-' + tone}">${esc(lbl)}</span>`; };
+  const rows = who.map(x => `<tr>
+    <td><b>${esc(x.name)}</b><small>${esc(x.place || '')}</small></td>
+    <td>${(x.mod || []).map(id => BWM[id] ? `<b>${esc(BWM[id].name)}</b>` : '').join(', ')}</td>
+    <td>${(x.mod || []).map(id => ev(id)).join(' ')}</td>
+    <td class="r-c">${CR[x.cred] ? (CR[x.cred].inject ? 'Yes' : 'No') : '&ndash;'}</td>
+    <td>${CR[x.cred] ? esc(CR[x.cred].short) : '&ndash;'}</td></tr>`);
+  const R2 = mkRefs();
+  const creds = CRED.filter(c => c.us || c.eu).map(c => {
+    const users = who.filter(x => x.cred === c.id).map(x => x.name.replace(/^Dr\.? /, ''));
+    return `<details><summary><span class="dq-s"><b>${esc(c.name)}</b><small>${c.inject ? 'May inject' : 'No injections under this licence'}</small></span><span class="dq-n">${users.length ? esc(users.join(', ')) : 'nobody here, for contrast'}</span>${I.chev}</summary><div class="acc-b dq-b">
+      <dl class="bw-dl"><dt>United States</dt><dd>${esc(c.us) || 'Not filled in yet.'}</dd><dt>Europe</dt><dd>${esc(c.eu) || 'Not filled in yet.'}</dd></dl>
+      ${c.src.length ? `<p class="sub-note">Sources ${R2.cell(c.src)}</p>` : ''}
+    </div></details>`;
+  }).join('');
+  const mod = BW.filter(m => who.some(x => (x.mod || []).includes(m.id))).map(m => {
+    const [lbl, tone] = BW_EV[m.ev] || ['', 'nt'];
+    const users = who.filter(x => (x.mod || []).includes(m.id)).map(x => x.name.replace(/^Dr\.? /, ''));
+    return `<details><summary><span class="dq-s"><b>${esc(m.name)}</b><small>${esc(m.full)}</small></span><span class="dq-n"><span class="chip ${tone === 'nt' ? '' : 'c-' + tone}">${esc(lbl)}</span></span>${I.chev}</summary><div class="acc-b dq-b">
+      <dl class="bw-dl">
+        <dt>Where it comes from</dt><dd>${esc(m.from)}</dd>
+        <dt>What happens in a session</dt><dd>${esc(m.what)}</dd>
+        <dt>Evidence in people</dt><dd>${esc(m.evText)}</dd>
+        ${m.note ? `<dt>Worth knowing</dt><dd>${esc(m.note)}</dd>` : ''}
+        <dt>In this network</dt><dd>${users.length ? esc(users.join(', ')) : 'nobody'}</dd>
+      </dl>
+      ${m.src.length ? `<p class="sub-note">Sources ${R.cell(m.src)}</p>` : ''}
+    </div></details>`;
+  }).join('');
+  return `<section class="sec"><div class="sec-h"><h2>Bodywork, by approach</h2><p>${plural(who.length, 'practitioner')}, ${plural(new Set(who.flatMap(x => x.mod || [])).size, 'approach', 'approaches')}</p></div>
+    <p class="hint">${I.warn}<span>The job title tells you almost nothing. Two people both called osteopaths can do completely different work, and only some are allowed to inject. Compare the approach and the licence, not the letters after the name.</span></p>
+    <div class="tbl-wrap"><table class="tbl dq"><thead><tr><th>Who</th><th>Approach</th><th>Evidence for it</th><th class="r-c">May inject</th><th>Licence</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
+    <h3 class="bw-h">What each approach is</h3>
+    <div class="acc dq-acc">${mod}</div>
+    ${R.list()}
+    ${creds ? `<h3 class="bw-h">What the licence allows, US and Europe</h3>
+    <p class="sub-note">Same title, different powers. This is what decides whether someone can inject, prescribe or order imaging, and it is the part that catches people out when they look for the same kind of practitioner in another country.</p>
+    <div class="acc dq-acc">${creds}</div>
+    ${R2.list()}
+    <h3 class="bw-h">What to ask, whatever the title</h3>
+    <ol class="bw-q">${ASK.map(q => `<li><b>${esc(q[0])}</b><small>${esc(q[1])}</small></li>`).join('')}</ol>` : ''}
+  </section>`;
 }
 function personRow(x) {
   const open = U.pOpen === x.id, linked = [...LIB.values()].filter(e => (e.people || []).includes(x.id));
