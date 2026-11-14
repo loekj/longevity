@@ -390,6 +390,17 @@ h1 .ver{font-size:13px;vertical-align:6px}
 .dq-conf{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink-2)}
 .dq-conf b{color:var(--ink);font-weight:600}
 .dq-warn{color:var(--warn)}
+.dq-find{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px 34px;margin-bottom:22px}
+.dq-fg h4{font-size:13px;font-weight:600;margin-bottom:8px}
+.dq-fg .empty{font-size:13px;color:var(--ink-3);margin:0}
+.dq-fl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.dq-fl li{padding:10px 12px;border:1px solid var(--line);border-left:2px solid var(--line);border-radius:var(--r);background:var(--paper)}
+.dq-fl.hit li{border-left-color:var(--warn)}
+.dq-fl.ok li{border-left-color:var(--ok,var(--ink-3))}
+.dq-fh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13.5px}
+.dq-fh em{font-style:normal;font-size:11.5px;color:var(--ink-3);flex:none}
+.dq-fl small{display:block;margin-top:3px;font-size:11.5px;color:var(--ink-2);line-height:1.45}
+.dq-fl small b{color:var(--ink);font-weight:600}
 .dq-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:26px 34px;margin-top:28px}
 .dq-g h4{font-size:13px;font-weight:600;margin-bottom:2px}
 .dq-g.wide{grid-column:1/-1}
@@ -1629,6 +1640,7 @@ const DQ_PAIRS = D_ ? D_.DQ_PAIRS : [];
 const DQ_QFLAGS = D_ ? D_.DQ_QFLAGS : [];
 const DQ_GENES = D_ ? D_.DQ_GENES : [];
 const DQ_TW = D_ ? D_.DQ_TW : {};
+const DQ_RATIO = D_ && D_.DQ_RATIO ? D_.DQ_RATIO : [];
 const DQ_NOTES = D_ && D_.DQ_NOTES ? D_.DQ_NOTES : {};
 const DQ_V2 = D_ && D_.DQ_V2 ? D_.DQ_V2 : null;
 const UI = D_ && D_.DQ_UI ? D_.DQ_UI : {};
@@ -2606,6 +2618,12 @@ function markerAddHTML() {
 const emptyDetox = () => ({ v: {}, q: {}, osteo: '' });
 const DQIN = Object.fromEntries(DQ_IN.map(x => [x.id, x]));
 const DQRT = Object.fromEntries(DQ_ROUTES.map(r => [r.id, r]));
+/* Layer 2 of v0.2. A ratio is entered as the band the report prints, not as a number, because
+   the labs' own numeric ranges proved inconsistent for the same value. Shortfall 0 is the wanted
+   end, 1 is the far end. For a dir:'down' ratio, sitting below the range is not a throughput problem. */
+const RT_BANDS = { up: { low: 1, lownorm: 0.55, norm: 0.15, elev: 0 }, down: { low: 0, lownorm: 0.1, norm: 0.2, elev: 1 } };
+const RT_OPTS = [['low', 'Low'], ['lownorm', 'Low-normal'], ['norm', 'Normal'], ['elev', 'Elevated']];
+const RT_LBL = Object.fromEntries(RT_OPTS);
 /* Scale one input to 0 (no shortfall) to 1 (full shortfall). Returns null when not entered. */
 function dqScale(def, raw) {
   if (raw === '' || raw == null) return null;
@@ -2617,6 +2635,7 @@ function dqScale(def, raw) {
   if (def.test === 'tox') return { low: 0, moderate: 0.5, high: 1 }[raw] ?? null;
   return null;
 }
+const dqRatio = (d, rt) => { const raw = d.v[rt.id]; return raw === '' || raw == null ? null : (RT_BANDS[rt.dir][raw] ?? null); };
 function dqFeature(d, fid, kind) {
   const defs = DQ_IN.filter(x => x.feat === fid);
   const got = [];
@@ -2635,12 +2654,28 @@ function dqCompute(p) {
   const routes = [];
   for (const [rid, m] of Object.entries(DQ_RMAP)) {
     const r = DQRT[rid]; if (!r) continue;
-    const C = feats[m.cap] ? feats[m.cap].v : null, L = m.load && feats[m.load] ? feats[m.load].v : null;
-    const n = (feats[m.cap] ? feats[m.cap].n : 0) + (m.load && feats[m.load] ? feats[m.load].n : 0);
-    // A route only counts toward the score when its capacity is measured. Load alone cannot say how well it copes.
-    if (C == null) { routes.push({ rid, name: r.name, w: r.w, S: null, C, L, n }); continue; }
-    const S = clamp(0.45 * C + 0.25 * (L == null ? 0 : L) + 0.30 * C * (L == null ? 0 : L), 0, 1);
-    routes.push({ rid, name: r.name, w: r.w, S, C, L, n });
+    const rts = DQ_RATIO.filter(x => x.route === rid).map(x => ({ ...x, s: dqRatio(d, x), band: d.v[x.id] })).filter(x => x.s != null);
+    const lev = feats[m.cap] ? feats[m.cap].v : null;
+    const L = m.load && feats[m.load] ? feats[m.load].v : null;
+    // Evidence tier. A product over its own substrate divides the exposure out, a pool level does
+    // not, so once any ratio for the route is entered the level layer drops to half a vote.
+    let C = null, tier = 'none';
+    if (rts.length) {
+      const rw = rts.reduce((a, x) => a + (x.w || 1), 0);
+      const rm = rts.reduce((a, x) => a + x.s * (x.w || 1), 0) / rw;
+      C = lev == null ? rm : (rm + lev * 0.5) / 1.5; tier = 'ratio';
+    } else if (lev != null) { C = lev; tier = 'level'; }
+    const n = (feats[m.cap] ? feats[m.cap].n : 0) + (m.load && feats[m.load] ? feats[m.load].n : 0) + rts.length;
+    const S = C == null ? null : clamp(0.45 * C + 0.25 * (L == null ? 0 : L) + 0.30 * C * (L == null ? 0 : L), 0, 1);
+    // Independent lines pointing at strain. Two different lines agreeing is the bar for a finding.
+    const lines = [];
+    const badR = rts.filter(x => x.s >= 0.5);
+    const badW = badR.reduce((a, x) => a + (x.w || 1), 0) / rts.reduce((a, x) => a + (x.w || 1), 0) || 0;
+    if (badR.length && badW >= 0.5) lines.push({ k: 'Ratio', t: badR.map(x => `${x.name.toLowerCase()} reads ${RT_LBL[x.band].toLowerCase()}`).join('; ') });
+    if (lev != null && lev >= 0.5) lines.push({ k: 'Levels', t: `${Math.round(lev * 100)}% shortfall across ${plural(feats[m.cap].n, 'marker')}` });
+    if (L != null && L >= 0.5) lines.push({ k: 'Load', t: `load markers sit at ${Math.round(L * 100)}%` });
+    const goodR = rts.filter(x => x.s < 0.5);
+    routes.push({ rid, name: r.name, w: r.w, S, C, L, lev, n, tier, rts, goodR, dissent: badW && badW < 0.5 ? badR : [], lines });
   }
   const scored = routes.filter(r => r.S != null);
   const tw = scored.reduce((a, r) => a + r.w, 0);
@@ -2648,6 +2683,12 @@ function dqCompute(p) {
   const os = d.osteo === '' || d.osteo == null ? null : clamp(parseFloat(d.osteo), 0, 10);
   let dq = null;
   if (base != null) dq = os == null ? Math.round(100 * base) : Math.round(100 * (0.85 * base + 0.15 * (1 - os / 10)));
+  // Findings beat an average: two agreeing lines is a finding, one line is a watch item, and a
+  // ratio that reads fine clears the route even when the pool levels look low.
+  const ord = (a, b) => (b.lines.length - a.lines.length) || (b.w * b.S - a.w * a.S);
+  const found = scored.filter(r => r.lines.length >= 2).sort(ord);
+  const watch = scored.filter(r => r.lines.length === 1).sort(ord);
+  const clear = scored.filter(r => !r.lines.length && r.tier === 'ratio' && r.C < 0.35);
   // cross-test agreement
   const dis = [];
   for (const [a, b, name] of DQ_PAIRS) {
@@ -2655,9 +2696,11 @@ function dqCompute(p) {
     if (va == null || vb == null) continue;
     if (Math.abs(va - vb) >= 0.5) dis.push({ name, sc: d.v[a], ar: d.v[b] });
   }
-  const entered = DQ_IN.filter(x => d.v[x.id] !== '' && d.v[x.id] != null).length;
+  const all = [...DQ_IN, ...DQ_RATIO];
+  const entered = all.filter(x => d.v[x.id] !== '' && d.v[x.id] != null).length;
+  const nrt = DQ_RATIO.filter(x => d.v[x.id] !== '' && d.v[x.id] != null).length;
   const flags = DQ_QFLAGS.filter(f => d.q[f.id]);
-  return { dq, routes, scored, feats, dis, entered, of: DQ_IN.length, flags, osteo: os };
+  return { dq, routes, scored, feats, dis, entered, of: all.length, nrt, found, watch, clear, flags, osteo: os };
 }
 function vDetoxModel(p) {
   const d = p.detox || emptyDetox(), R = dqCompute(p);
@@ -2666,22 +2709,29 @@ function vDetoxModel(p) {
     x.test === 'ar' ? `<input class="input num sm" inputmode="decimal" placeholder="z" data-in="dq-in" data-id="${x.id}" data-k="dq-${x.id}" value="${esc(d.v[x.id] ?? '')}">`
     : x.test === 'sc' ? sel(x, [['normal', 'Normal'], ['borderline', 'Borderline'], ['deficient', 'Deficient']])
     : sel(x, [['low', 'Low'], ['moderate', 'Moderate'], ['high', 'High']])}</label>`;
-  const group = (title, note, list) => `<div class="dq-g"><h4>${esc(title)}</h4><p class="sub-note">${esc(note)}</p><div class="dq-f-grid">${list.map(field).join('')}</div></div>`;
+  const rfield = x => `<label class="dq-f-row"><span>${esc(x.name)}<small>${esc(x.reads)}${x.dir === 'up' ? '. Higher is better' : '. Lower is better'}</small></span>${sel(x, RT_OPTS)}</label>`;
+  const group = (title, note, list, fn) => `<div class="dq-g"><h4>${esc(title)}</h4><p class="sub-note">${esc(note)}</p><div class="dq-f-grid">${list.map(fn || field).join('')}</div></div>`;
   const pct = v => v == null ? 'not entered' : `${Math.round(v * 100)}%`;
-  return `<section class="sec"><div class="sec-h"><h2>Model <span class="ver">v0.1</span></h2><p>Early draft. ${R.entered} of ${R.of} inputs entered</p></div>
+  const item = r => `<li><span class="dq-fh"><b>${esc(r.name)}</b><em>${r.lines.length === 1 ? 'one line' : plural(r.lines.length, 'agreeing line')}</em></span>${r.lines.map(l => `<small><b>${esc(l.k)}:</b> ${esc(l.t)}</small>`).join('')}</li>`;
+  return `<section class="sec"><div class="sec-h"><h2>Model <span class="ver">v0.2</span></h2><p>Ratios first, levels as support. ${R.entered} of ${R.of} inputs entered</p></div>
     <div class="dq-res">
-      <div class="dq-score"><b>${R.dq == null ? '&ndash;' : R.dq}</b><span>Detox quotient${R.dq == null ? ', needs inputs' : ', higher is better'}</span></div>
+      <div class="dq-score"><b>${R.dq == null ? '&ndash;' : R.dq}</b><span>${R.dq == null ? 'Needs inputs' : 'Tracking number, one person against themselves'}</span></div>
       <div class="dq-conf">
-        <p><b>${R.scored.length} of ${Object.keys(DQ_RMAP).length}</b> routes have enough inputs${R.osteo == null ? '. Osteopath score not set, so drainage is left out.' : '.'}</p>
-        ${R.scored.length ? `<p>Most strain: ${[...R.scored].sort((a, b) => b.S - a.S).slice(0, 2).map(r => `<b>${esc(r.name)}</b> (${Math.round(r.S * 100)}%)`).join(' then ')}.</p>` : ''}
+        <p><b>${R.scored.length} of ${Object.keys(DQ_RMAP).length}</b> routes have enough inputs${R.nrt ? `, ${R.nrt} of them with a ratio` : ', none with a ratio yet'}${R.osteo == null ? '. Osteopath score not set, so drainage is left out.' : '.'}</p>
         ${R.dis.length ? `<p class="dq-warn">${plural(R.dis.length, 'analyte')} disagree across tests: ${R.dis.map(x => esc(x.name)).join(', ')}. Shown, not averaged.</p>` : ''}
         ${R.flags.length ? `<p class="dq-warn">Sample trust: ${R.flags.map(f => esc(f.label.toLowerCase())).join('; ')}.</p>` : ''}
         ${R.dq != null ? `<button class="btn sm" data-act="dq-save">Save to the detox quotient marker</button>` : ''}
       </div>
     </div>
-    ${R.scored.length ? `<div class="tbl-wrap"><table class="tbl dq"><thead><tr><th>Route</th><th>Capacity shortfall</th><th>Load</th><th>Strain</th><th>Weight</th><th>Inputs</th></tr></thead><tbody>${
-      R.routes.map(r => `<tr><td><b>${esc(r.name)}</b>${r.S == null && r.L != null ? '<small>Load only, so it does not count toward the score</small>' : ''}</td><td>${pct(r.C)}</td><td>${r.L == null ? 'not entered' : pct(r.L)}</td><td>${r.S == null ? 'not scored' : `<b>${Math.round(r.S * 100)}%</b>`}</td><td class="r-c num">${r.w}</td><td>${r.n}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    ${R.scored.length ? `<div class="dq-find">
+      <div class="dq-fg"><h4>Findings</h4>${R.found.length ? `<ol class="dq-fl hit">${R.found.map(item).join('')}</ol>` : '<p class="empty">No route has two independent lines pointing the same way.</p>'}</div>
+      <div class="dq-fg"><h4>Watch, one line only</h4>${R.watch.length ? `<ol class="dq-fl">${R.watch.map(item).join('')}</ol>` : '<p class="empty">Nothing on a single line.</p>'}</div>
+      ${R.clear.length ? `<div class="dq-fg"><h4>Reads as working</h4><ol class="dq-fl ok">${R.clear.map(r => `<li><span class="dq-fh"><b>${esc(r.name)}</b><em>${plural(r.goodR.length, 'ratio')}</em></span><small>${r.goodR.map(x => `${esc(x.name.toLowerCase())} reads ${esc(RT_LBL[x.band].toLowerCase())}`).join('; ')}, so the route is moving material even if the pool levels look low.</small>${r.dissent.length ? `<small>${r.dissent.map(x => esc(x.name.toLowerCase())).join(' and ')} point${r.dissent.length > 1 ? '' : 's'} the other way, but read a step away from the reaction itself, so ${r.dissent.length > 1 ? 'they do' : 'it does'} not overturn this.</small>` : ''}</li>`).join('')}</ol></div>` : ''}
+    </div>` : ''}
+    ${R.scored.length ? `<div class="tbl-wrap"><table class="tbl dq"><thead><tr><th>Route</th><th>Read from</th><th>Capacity shortfall</th><th>Load</th><th>Strain</th><th>Weight</th><th>Inputs</th></tr></thead><tbody>${
+      R.routes.map(r => `<tr><td><b>${esc(r.name)}</b>${r.S == null && r.L != null ? '<small>Load only, so it does not count toward the score</small>' : ''}</td><td>${r.tier === 'ratio' ? `<b>Ratios</b><small>${plural(r.rts.length, 'ratio')}, levels at half weight</small>` : r.tier === 'level' ? 'Levels only' : '&ndash;'}</td><td>${pct(r.C)}</td><td>${r.L == null ? 'not entered' : pct(r.L)}</td><td>${r.S == null ? 'not scored' : `<b>${Math.round(r.S * 100)}%</b>`}</td><td class="r-c num">${r.w}</td><td>${r.n}</td></tr>`).join('')}</tbody></table></div>` : ''}
     <div class="dq-form">
+      ${group('Theriome ratios', 'The strongest layer available without new tests: a product over its own substrate, so exposure divides out. Pick the band the report prints next to the ratio.', DQ_RATIO, rfield)}
       ${group('Theriome Aristotle+', 'Enter the z-score shown under each metabolite card. Leave blank if not reported.', DQ_IN.filter(x => x.test === 'ar'))}
       ${group('SpectraCell', UI.scNote || '', DQ_IN.filter(x => x.test === 'sc'))}
       ${group('Mosaic TOXDetect', "The report's own colour bands. Low is under the 75th percentile, moderate is 75th to 95th, high is above.", DQ_IN.filter(x => x.test === 'tox'))}
@@ -2732,7 +2782,7 @@ function vDetox() {
   const RC = mkRefs(), RT2 = mkRefs(), RB = mkRefs(), RN = mkRefs(), RV = mkRefs(), RL = mkRefs(), RQ = mkRefs(), RF = mkRefs();
   const KIND = { capacity: 'Capacity', load: 'Load', quality: 'Trust' };
   return `<div class="page">
-    <header class="ph"><div><h1>Detox quotient <span class="ver">v0.1</span></h1><p class="lede">One internal number for detox and drainage potential, from genes, co-factors, toxin load and drainage.</p></div></header>
+    <header class="ph"><div><h1>Detox quotient <span class="ver">v0.2</span></h1><p class="lede">One internal number for detox and drainage potential, from genes, co-factors, toxin load and drainage.</p></div></header>
     <p class="hint draft">${I.warn}<span><b>Early draft, first test case.</b> The weights here are educated guesses from the evidence below, not fitted to anyone's outcomes. Nobody has been scored but the first test case, so there is no normal to compare against and the number cannot yet be called good or bad. Use it as a baseline to track against itself, and read the route breakdown rather than the single number. Not a diagnosis, and not for clients.</span></p>
     ${vDetoxModel(plan())}
     <section class="sec"><div class="sec-h"><h2>Inputs</h2><p>${DQ_INPUTS.length} sources</p></div>
