@@ -180,6 +180,8 @@ textarea.input{height:auto;min-height:76px;padding:8px 10px;line-height:1.5;resi
 .kv dd{color:var(--ink);min-width:0}
 .kv dd .chips,.kv dd{line-height:1.6}
 .kv+.kv{margin-top:14px}
+.srcs{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.srcs .lnk{font-weight:400}
 .prose .kv{margin-top:16px}
 .row-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .mini{display:flex;flex-direction:column;gap:2px}
@@ -604,8 +606,8 @@ h1 .ver{font-size:13px;vertical-align:6px}
    ============================================================ */
 
 const LAYERS = {
-  fd: { name: 'Foundation', text: 'Lower the load first: infections, toxins, drainage, gut.' },
-  fn: { name: 'Function', text: 'Tune the engine: training, fuel, hormones, stress.' },
+  fd: { name: 'Foundation', text: 'Lower the load first: infections, toxins, drainage, gut, old trauma.' },
+  fn: { name: 'Function', text: 'Tune the engine: training, fuel, hormones.' },
   op: { name: 'Optimize', text: 'Add capacity: brain, mitochondria, repair.' },
   fr: { name: 'Frontier', text: 'The final few percent. Only on a solid base.' },
 };
@@ -616,10 +618,10 @@ const CATS = [
   { id: 'toxins', name: 'Toxins & environment', L: 'fd' },
   { id: 'detox', name: 'Detox & drainage', L: 'fd' },
   { id: 'microbiome', name: 'Microbiome & gut', L: 'fd' },
+  { id: 'mind', name: 'Spirit & trauma', L: 'fd' },
   { id: 'metabolic', name: 'Metabolic & exercise', L: 'fn' },
   { id: 'nutrition', name: 'Diet & supplements', L: 'fn' },
   { id: 'hormones', name: 'Hormones', L: 'fn' },
-  { id: 'mind', name: 'Mind & spirit', L: 'fn' },
   { id: 'brain', name: 'Brain', L: 'op' },
   { id: 'cellular', name: 'Cellular & mitochondria', L: 'op' },
   { id: 'regen', name: 'Regenerative & peptides', L: 'op' },
@@ -662,6 +664,8 @@ const FLAGS = [
   { id: 'hormones', kind: 'history', label: 'Hormone symptoms (cold, fatigue, libido, sleep)', short: 'Hormones' },
   { id: 'neuro', kind: 'history', label: 'Brain fog or cognitive goals', short: 'Brain' },
   { id: 'toxins', kind: 'history', label: 'Heavy-metal or chemical exposure', short: 'Toxins' },
+  { id: 'trauma', kind: 'history', label: 'Childhood trauma or something unresolved from the past', short: 'Trauma' },
+  { id: 'sensitive', kind: 'history', label: 'Sensitive nervous system (high HSP score)', short: 'Sensitive' },
   { id: 'g6pd', kind: 'safety', label: 'G6PD deficiency', short: 'G6PD' },
   { id: 'ssri', kind: 'safety', label: 'Takes SSRIs, SNRIs or MAOIs', short: 'Serotonergic drugs' },
   { id: 'asthma', kind: 'safety', label: 'Asthma or reactive airways', short: 'Asthma' },
@@ -671,6 +675,8 @@ const FLAGS = [
   { id: 'lung', kind: 'safety', label: 'Lung disease or past pneumothorax', short: 'Lung' },
   { id: 'bee', kind: 'safety', label: 'Bee or wasp venom allergy', short: 'Venom allergy' },
   { id: 'pregnancy', kind: 'safety', label: 'Pregnant or trying to conceive', short: 'Pregnancy' },
+  { id: 'psych', kind: 'safety', label: 'Psychosis, bipolar disorder or a psychiatric hospital stay', short: 'Psychiatric' },
+  { id: 'seizure', kind: 'safety', label: 'Epilepsy or seizures', short: 'Epilepsy' },
 ];
 
 const PEOPLE = [
@@ -705,6 +711,10 @@ const PEOPLE = [
   { id: 'pall', net: true, name: 'Dr. Martin Pall, PhD', focus: 'NO/ONOO- cycle theory of ME/CFS: nitric oxide (iNOS, eNOS) and peroxynitrite keep oxidative stress going in a loop. Breaks the loop with about 6 high-dose compounds, for example very high-dose vitamin C.', place: 'Washington State University (emeritus)', cats: ['cellular', 'nutrition'], notes: 'Researcher, not a treating doctor. His published protocol lists about 17 nutrients, with vitamin C at 500 to 1000 mg a day. His later claims about EMF and 5G are fringe.' },
   { id: 'teitelbaum', net: true, name: 'Dr. Jacob Teitelbaum, MD', focus: 'SHINE protocol for ME/CFS and fibromyalgia: sleep, hormones, infections, nutrition and exercise as able', place: 'Kailua-Kona, HI', web: 'https://vitality101.com/', cats: ['cellular', 'hormones'], notes: 'Free SHINE training for practitioners: https://vitality101.com/online-training-for-shine' },
   { id: 'hinkens', net: true, name: 'Kate Hinkens', focus: 'Bee venom theory, case studies and success stories. Says bee venom therapy cleared her own chronic Lyme.', place: 'Stinglab, Topanga, CA', web: 'https://www.stinglab.org/', cats: ['regen', 'pathogens'], notes: 'Beekeeper and teacher, not a physician. Offers a self-paced course, 1:1 consults and in-person treatments.' },
+  { id: 'kaczor', net: true, name: 'Eva Kaczor', focus: 'Psychedelic Breath, her own breathwork method: connected breathing with breath holds, electronic music and guidance, to reach an altered state.', place: 'Berlin, Germany. Online classes, events in Berlin and Zürich.', web: 'https://www.evakaczor.co/', cats: ['mind'],
+    notes: 'My note listed her under holotropic breathwork, as psychedelic breathwork. Checked: her method is her own trademarked Psychedelic Breath, not Holotropic Breathwork, and she claims no Grof or GTT training. Only facilitators certified by Grof Transpersonal Training may use the Holotropic Breathwork name. Diplom in psychology, yoga teacher (vinyasa, yin), with further training in pranayama, ThetaHealing, Reiki and Spiraldynamik. 90-minute group classes on Zoom (25 euro), longer events in person, an app and teacher trainings. Her 1:1 offer is purpose mentoring, not breathwork. Her own list of reasons not to join: pregnancy, epilepsy, high blood pressure, heart disease, high eye pressure, clinical anxiety or panic, psychosis, a past stroke, recent surgery.' },
+  { id: 'pacha', net: true, name: "Taita Pacha K'anchay", focus: 'Colombian plant medicine: yagé (ayahuasca). Indigenous Yanakuna elder and spiritual authority.', place: 'Colombia (Sierra Nevada del Cocuy). Travels widely.', web: 'https://www.instagram.com/malkupachakanchay/', cats: ['mind'],
+    notes: 'Taita is the title others use for him. His own profile says Yachak, spiritual authority and spirit healer, Yanakuna. Also spelled Pacha Kanchay. No website of his own: Instagram @malkupachakanchay. The GCILL elders list names him a Yanakuna elder and a coordinator with ONIC, the national Indigenous organisation of Colombia. His link to yagé rests on one podcast bio (Be Here Now Network), which also says he trained for many years with elders in the Amazon. The Yanakuna are mainly an Andean people of the Cauca massif, not one of the classic yagé peoples. His retreat format is not published: ask him.' },
   { id: 'yu', net: false, name: 'Dr. Simon Yu', focus: 'Parasite protocol for the first kill phase', place: 'St. Louis, MO', cats: ['pathogens'] },
   { id: 'davis', net: false, name: 'Dr. William Davis', focus: 'L. reuteri yogurt (Super Gut)', place: '', cats: ['microbiome'] },
   { id: 'shade', net: false, name: 'Dr. Christopher Shade', focus: 'Quicksilver Scientific: minerals and binders', place: '', cats: ['nutrition', 'toxins'] },
@@ -718,6 +728,8 @@ const PEOPLE = [
   { id: 'fahy', net: false, name: 'Greg Fahy', focus: 'TRIIM thymus regeneration', place: 'Intervene Immune', cats: ['experimental'] },
   { id: 'trevor', net: false, name: 'Fasting with Trevor', focus: 'Long dry fasts, documented on Instagram', place: '', cats: ['cellular'] },
   { id: 'wolfe', net: false, name: 'Yannick Wolfe', focus: 'Dry Fasting Club and the Scorch Protocol', place: '', cats: ['cellular'] },
+  { id: 'mate', net: false, name: 'Dr. Gabor Maté', focus: 'Trauma as a root of illness and addiction. Compassionate Inquiry, with Sat Dharam Kaur, ND.', place: 'Vancouver, Canada', web: 'https://drgabormate.com/', cats: ['mind'] },
+  { id: 'primaltrust', net: false, name: 'Primal Trust (Dr. Cathleen King, DPT)', focus: 'Online nervous system retraining for chronic illness, as a polyvagal approach', place: 'Online', web: 'https://www.primaltrust.org/', cats: ['mind'] },
 ];
 
 /* Manual therapy approaches, so the bodywork people can be told apart. The job title says little:
@@ -975,7 +987,7 @@ const T = [
     cautions: `Stop with dizziness or a slow pulse. Ask a cardiologist first with heart rhythm problems.`,
     contra: ['cvd'] },
 
-  // Mind & spirit
+  // Spirit & trauma
   { id: 'sunrise', name: 'Sunrise light in the eyes', cat: 'mind', setting: 'home', freq: 'daily', weeks: 52, stage: 'both',
     tags: ['Circadian rhythm', 'Cortisol', 'Sleep', 'Mood'],
     sum: 'Outdoor light in the eyes soon after waking, ideally at sunrise. No sunglasses.',
@@ -987,17 +999,89 @@ const T = [
     sum: 'Bare skin on the earth: grass, sand, soil or the sea. 20 to 30 minutes a day.',
     body: `Direct skin contact with the earth (earthing). Small studies report better sleep, a calmer cortisol rhythm and less pain. Grounding mats or sheets are the indoor option. Pairs well with the sunrise light.`,
     protocol: `Daily, 20 to 30 minutes, ongoing.` },
-  { id: 'meditation', name: 'Meditation, prayer or breath work', cat: 'mind', setting: 'home', freq: 'daily', weeks: 52, stage: 'both',
-    tags: ['Stress', 'HRV', 'Spiritual', 'Sleep'],
-    sum: 'A daily quiet practice, 10 to 20 minutes. The form is personal.',
-    body: `The daily anchor for the mental and spiritual side: meditation, prayer, or slow breathing at about 6 breaths a minute (resonance breathing, which raises HRV). Do it at the same time each day, so it becomes routine.`,
+  { id: 'meditation', name: 'Meditation, several types', cat: 'mind', setting: 'home', freq: 'daily', weeks: 52, stage: 'both',
+    tags: ['Stress', 'Anxiety', 'HRV', 'Spiritual', 'Sleep'],
+    sum: 'A daily quiet practice, 10 to 20 minutes. Pick the type that fits the person.',
+    body: `The daily anchor for the spirit side. Do it at the same time each day, so it becomes routine. The main types:
+
+Focused attention: one object, such as the breath, a sound or a mantra. Mindfulness (vipassana, and the 8-week MBSR and MBCT courses): notice the present without judging. Open monitoring: notice whatever comes up, with no fixed object. Loving-kindness (metta): wish kindness to yourself and others. Mantra meditation and TM: a word repeated silently. Yoga nidra: guided rest, lying down. Prayer and slow breathing at about 6 breaths a minute also count.
+
+Mindfulness has small effects on anxiety, depression and pain against active controls. Mantra programmes showed none (47 trials). In adults with an anxiety disorder, 8 weeks of MBSR matched the drug escitalopram. Loving-kindness lowers self-reported depression moderately.`,
     protocol: `Daily, 10 to 20 minutes, ongoing.`,
-    people: ['grieder'] },
+    cautions: `Not harmless for everyone. Across 83 studies, 8.3% had an adverse event, mostly anxiety or depression. In an 8-week MBCT course, 10 to 25% had traumatic memories come back. With trauma, start short and with a teacher who knows trauma.`,
+    people: ['grieder'], flags: ['sensitive'],
+    src: [{ t: 'NCCIH, meditation and mindfulness: types, effects and safety', u: 'https://www.nccih.nih.gov/health/meditation-and-mindfulness-effectiveness-and-safety' }, { t: 'Goyal 2014, 47 trials, JAMA Internal Medicine', u: 'https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/1809754' }, { t: 'Galante 2021, 136 trials outside clinics, PLOS Medicine', u: 'https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1003481' }, { t: 'Hoge 2023, MBSR against escitalopram, JAMA Psychiatry', u: 'https://jamanetwork.com/journals/jamapsychiatry/fullarticle/2798510' }, { t: 'Galante 2014, kindness-based meditation meta-analysis', u: 'https://www.researchgate.net/publication/263518728_Effect_of_Kindness-Based_Meditation_on_Health_and_Well-Being_A_Systematic_Review_and_Meta-Analysis' }, { t: 'Farias 2020, adverse events in 83 meditation studies', u: 'https://pureportal.coventry.ac.uk/en/publications/adverse-events-in-meditation-practices-and-meditation-based-thera/' }, { t: 'Britton 2021, negative effects in an MBCT course', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8845498/' }] },
   { id: 'yoga', name: 'Yoga', cat: 'mind', setting: 'home', freq: 'pw3', weeks: 52, stage: 'both',
     tags: ['Nervous system', 'Stress', 'Mobility', 'Breath', 'Lymph'],
     sum: 'Slow yoga with breath work, about 3 times a week.',
     body: `Yoga combines movement, breath and attention. Trials show lower stress and blood pressure. The movement and deep breathing also move lymph.`,
     protocol: `About 3 times a week, 30 to 60 minutes, ongoing.` },
+
+  { id: 'qigong', name: 'Qigong', cat: 'mind', setting: 'home', freq: 'pw5', weeks: 26, stage: 'both',
+    tags: ['Nervous system', 'Breath', 'Mood', 'Blood pressure', 'Movement'],
+    sum: 'Slow Chinese movement with breath and attention, about 30 minutes, 5 times a week.',
+    body: `Qigong coordinates breath, slow movement, posture and attention. Tai chi is one of hundreds of forms. Baduanjin (eight pieces of brocade) is a short form with its own trials.
+
+The evidence is broad but weak. A review of 77 trials found similar benefits for qigong and tai chi. In 12 small trials depression improved and anxiety did not. In 14 Baduanjin trials blood pressure fell by about 8.5 over 4.7 mmHg, with low certainty.`,
+    protocol: `Default: 5 times a week, about 30 minutes, for 26 weeks. The Baduanjin trials mostly used about 150 minutes a week for 12 to 26 weeks. There is no standard dose.`,
+    flags: ['sensitive'],
+    src: [{ t: 'NCCIH, qigong: what you need to know', u: 'https://www.nccih.nih.gov/health/qigong-what-you-need-to-know' }, { t: 'Jahnke 2010, review of 77 qigong and tai chi trials', u: 'https://pubmed.ncbi.nlm.nih.gov/20594090/' }, { t: 'Wang 2013, qigong for depression and anxiety, 12 trials', u: 'https://pubmed.ncbi.nlm.nih.gov/23762156/' }, { t: 'Shao 2020, Baduanjin and blood pressure, 14 trials', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7545896/' }, { t: 'Qigong and perceived stress, systematic review 2024', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11641396/' }] },
+  { id: 'fascia', name: 'Fascia stretching and exercises', cat: 'mind', setting: 'home', freq: 'daily', weeks: 52, stage: 'both',
+    tags: ['Trauma', 'Fascia', 'Mobility', 'Body awareness'],
+    sum: 'Daily slow stretching and foam rolling, to work with what the body holds.',
+    body: `My note: lots of trauma is stuck in the fascia.
+
+Checked: no study has measured trauma or memories stored in fascia. The paper most often cited for it is an editorial that asks the question. A model of dense fascia showed that it needs more force to deform than hands can give. So the release people feel is more likely the nervous system letting go than the tissue changing. The work can still help; the reason is probably different.
+
+What the evidence does show: foam rolling for more than 4 weeks improves range of motion, about as much as static stretching. Myofascial release helps chronic low back pain a little, in weak trials. For trauma, the best body-based evidence is one Somatic Experiencing trial: after 15 sessions, 44% no longer met PTSD criteria, against a waiting list.`,
+    protocol: `Default: daily, 15 to 20 minutes of slow stretches held for a while, plus foam rolling or a ball. Ongoing.`,
+    cautions: `Go slowly. If strong emotion comes up, pause, and bring it to the conversation work.`,
+    flags: ['trauma', 'sensitive'],
+    src: [{ t: 'Tozzi 2014, Does fascia hold memories?, editorial', u: 'https://pubmed.ncbi.nlm.nih.gov/24725795/' }, { t: 'Chaudhry and Schleip 2008, force needed to deform dense fascia', u: 'https://www.degruyterbrill.com/document/doi/10.7556/jaoa.2008.108.8.379/html' }, { t: 'Konrad 2022, foam rolling training and range of motion', u: 'https://pubmed.ncbi.nlm.nih.gov/35616852/' }, { t: 'Konrad 2024, foam rolling against static stretching', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11393112/' }, { t: 'Wu 2021, myofascial release for chronic low back pain', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8355621/' }, { t: 'Laimi 2018, myofascial release for chronic pain: not enough evidence', u: 'https://pubmed.ncbi.nlm.nih.gov/28956477/' }, { t: 'Brom 2017, Somatic Experiencing for PTSD, randomised against a waiting list', u: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5518443/' }, { t: 'Kuhfuß 2021, Somatic Experiencing scoping review', u: 'https://www.tandfonline.com/doi/pdf/10.1080/20008198.2021.1929023' }] },
+  { id: 'mate', name: 'Gabor Maté teachings and Compassionate Inquiry', cat: 'mind', setting: 'home', freq: 'pw1', weeks: 12, stage: 'both',
+    tags: ['Trauma', 'Childhood', 'Parents', 'Relationships', 'Addiction'],
+    sum: 'His books, plus weekly sessions with a practitioner trained in Compassionate Inquiry.',
+    body: `Gabor Maté, a Canadian physician, teaches that trauma and stress, often from childhood, sit under much illness and addiction. Start with When the Body Says No (2003) and The Myth of Normal (2022, with Daniel Maté). Then In the Realm of Hungry Ghosts (2008) on addiction, and Scattered Minds (1999) on ADHD.
+
+Compassionate Inquiry is his method, taught online with Sat Dharam Kaur, ND. Practitioners train for about a year, then 6 months of mentoring for certification. There is also a short self-paced course of about 25 hours.
+
+No trial of Compassionate Inquiry exists. Critics call his focus on trauma as the main cause of illness, cancer and ADHD included, unbalanced. A study of nearly 60,000 people found no link between personality and cancer risk or survival.`,
+    protocol: `Default: weekly for 12 weeks with a Compassionate Inquiry practitioner. Read the books alongside.`,
+    people: ['mate'], flags: ['trauma'],
+    src: [{ t: 'Gabor Maté, official site', u: 'https://drgabormate.com/' }, { t: 'Gabor Maté, books and biography', u: 'https://en.wikipedia.org/wiki/Gabor_Mat%C3%A9' }, { t: 'Compassionate Inquiry, trainings', u: 'https://compassionateinquiry.com/' }, { t: 'PubMed search for Compassionate Inquiry: no trials', u: 'https://pubmed.ncbi.nlm.nih.gov/?term=%22compassionate+inquiry%22' }, { t: 'Haslam 2023, what the evidence says about his trauma claims, The Conversation', u: 'https://theconversation.com/gabor-mate-claims-trauma-contributes-to-everything-from-cancer-to-adhd-but-what-does-the-evidence-say-207144' }, { t: 'Nakaya 2010, personality and cancer in 59,548 people', u: 'https://pubmed.ncbi.nlm.nih.gov/20639285/' }] },
+  { id: 'primal-trust', name: 'Primal Trust program (polyvagal)', cat: 'mind', setting: 'home', freq: 'daily', weeks: 26, stage: 'push',
+    tags: ['Nervous system', 'Sensitive nervous system', 'Chronic illness', 'Polyvagal'],
+    sum: 'Online nervous system retraining by Cathleen King, DPT. Daily practice with live classes.',
+    body: `Built by Dr. Cathleen King, a physical therapist who describes her own recovery from Lyme, chronic fatigue, POTS, MCAS and complex PTSD. Online and self-paced, in three levels of about 2 to 3 months each, with live Zoom classes nearly every day and optional study pods. Marketed for Lyme, chronic fatigue, long COVID and autoimmune illness, as a polyvagal approach.
+
+The program cites no studies, and none were found. Polyvagal theory comes from Stephen Porges (1995). Most vagus nerve specialists now reject its core physiology: in 2026, 39 of them called it untenable. Porges disputes this. Its main critic, Paul Grossman, says calming practices may still help. They just do not need the polyvagal explanation.`,
+    protocol: `Default: daily practice for 26 weeks, about two levels. Price in December 2026: $96 a month, $510 for 6 months or $960 a year, all renewing automatically.`,
+    people: ['primaltrust'], flags: ['sensitive', 'trauma'],
+    src: [{ t: 'Primal Trust, about the founder', u: 'https://www.primaltrust.org/about/' }, { t: 'Primal Trust, membership, levels and prices', u: 'https://www.primaltrust.org/membership/' }, { t: 'Porges 1995, the polyvagal theory, Psychophysiology', u: 'https://pubmed.ncbi.nlm.nih.gov/7652107/' }, { t: 'Grossman 2023, challenges to the five premises of polyvagal theory', u: 'https://www.sciencedirect.com/author/7005791485/paul-grossman' }, { t: '2026 expert consensus: polyvagal theory untenable, Clinical Neuropsychiatry', u: 'https://cris.fau.de/publications/359657683/' }, { t: 'MJA InSight+ 2026, report on the consensus', u: 'https://insightplus.mja.com.au/2026/9/polyvagal-theory-debunked-in-comprehensive-new-study' }, { t: 'Polyvagal Institute, Porges replies to the critics', u: 'https://www.polyvagalinstitute.org/criticaldiscussionofpolyvagaltheory' }, { t: 'Porges 2025, defence of the theory, Frontiers', u: 'https://www.frontiersin.org/journals/behavioral-neuroscience/articles/10.3389/fnbeh.2025.1659083/full' }] },
+  { id: 'breathwork', name: 'Holotropic or psychedelic breathwork', cat: 'mind', setting: 'clinic', freq: 'total', n: 3, weeks: 12, stage: 'push',
+    tags: ['Trauma', 'Altered states', 'Emotional release', 'Breath'],
+    sum: 'Fast, deep breathing with music in a guided session, to reach an altered state without any substance.',
+    body: `Holotropic Breathwork comes from Stanislav and Christina Grof. Faster breathing with evocative music, usually in pairs that swap between breather and sitter. A session runs about 2.5 to 3 hours, then a mandala drawing and sharing. Only facilitators certified by Grof Transpersonal Training may use the name.
+
+Eva Kaczor teaches her own method, Psychedelic Breath: connected breathing with breath holds, electronic music and guidance. 90-minute online classes, or longer events in person.
+
+The evidence is thin. There is no randomised trial of holotropic breathwork. An uncontrolled pilot in 20 people found small effects, and paranoid thoughts went up. A 2025 study in 61 people found that the lower the breathed-out carbon dioxide, the deeper the altered state: the effect comes from overbreathing.`,
+    protocol: `Default: 3 sessions over about 12 weeks, with time between them to take in what came up. Set the real number with the facilitator.`,
+    cautions: `Overbreathing lowers carbon dioxide and calcium in the blood. This can cause tingling, hand cramps and spasms, and at worst confusion or a seizure. Not with heart disease, high blood pressure, epilepsy, glaucoma, pregnancy, recent surgery or a fracture, a past stroke or aneurysm, or a history of psychosis or a psychiatric hospital stay. Bring the inhaler with asthma.`,
+    people: ['kaczor'], flags: ['trauma'], contra: ['cvd', 'seizure', 'psych', 'pregnancy'],
+    src: [{ t: 'Grof Transpersonal Training, about Holotropic Breathwork', u: 'https://www.holotropic.com/holotropic-breathwork/about-holotropic-breathwork/' }, { t: 'Grof Transpersonal Training, reasons not to take part', u: 'https://www.holotropic.com/events/archive/the-power-within-the-practice-of-holotropic-breathwork-3/' }, { t: 'Grof Transpersonal Training, participant forms with the full list (PDF)', u: 'https://www.holotropic.com/wp-content/uploads/2015/10/Houston-2016-3-forms.pdf' }, { t: 'Miller and Nielsen 2015, uncontrolled pilot, n=20', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4677109/' }, { t: 'Havenith 2025, breathed-out CO2 and the depth of the altered state, n=61', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11994804/' }, { t: 'Psychedelic Breath, classes and her list of reasons not to join', u: 'https://www.psychedelicbreath.co/classes-events' }, { t: 'StatPearls, alkalosis from overbreathing', u: 'https://www.ncbi.nlm.nih.gov/books/NBK545269/' }] },
+  { id: 'plant-medicine', name: 'Plant medicine ceremony (yagé, Colombia)', cat: 'mind', setting: 'clinic', freq: 'total', n: 2, weeks: 2, stage: 'push',
+    tags: ['Trauma', 'Spiritual', 'Depression', 'Altered states'],
+    sum: 'Traditional yagé (ayahuasca) ceremonies with an Indigenous elder in Colombia. Medical screening first.',
+    body: `Yagé is the Colombian name for ayahuasca, a brew of two plants. One gives DMT. The other gives harmine and related alkaloids, which block the MAO-A enzyme so that the DMT can act.
+
+The best trial is small: 29 people with treatment-resistant depression, ayahuasca against placebo. At day 7, 64% responded on ayahuasca and 27% on placebo. It has not been repeated. In a survey of more than 10,000 users, most had physical effects, mainly vomiting, and 2.3% needed medical help. About half reported mental health effects afterwards, and most of them saw these as part of their growth.
+
+Legal status depends on the country. Colombia has no law that allows or bans yagé. In the United States DMT is Schedule I, with a religious exception won in court in 2006.`,
+    protocol: `Default: 2 ceremonies within 2 weeks at a retreat, then integration work at home. Set the real number with the elder.`,
+    cautions: `Screen first. The MAO-A block can cause serotonin syndrome with SSRIs, SNRIs, MAOIs and other serotonergic drugs. Stop a drug only with the prescribing doctor, never alone. It can make psychosis and bipolar disorder worse, and a switch to mania is on record. With heart disease, ask a cardiologist first.`,
+    people: ['pacha'], flags: ['trauma'], contra: ['ssri', 'psych', 'cvd', 'pregnancy'],
+    src: [{ t: 'Palhano-Fontes 2019, randomised placebo-controlled trial, n=29, Psychological Medicine', u: 'https://clinicaltrials.gov/study/NCT02914769' }, { t: 'Bouso 2022, adverse effects in 10,836 users', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10021266/' }, { t: 'Ayahuasca: pharmacology, safety, and therapeutic effects, CNS Spectrums', u: 'https://www.cambridge.org/core/journals/cns-spectrums/article/ayahuasca-pharmacology-safety-and-therapeutic-effects/547D19C644BE45A39257C1FCD3E3A5F5' }, { t: 'Frontiers in Pharmacology 2016, MAO-A block and serotonin syndrome risk', u: 'https://www.frontiersin.org/journals/pharmacology/articles/10.3389/fphar.2016.00035/full' }, { t: 'Switch to mania after ayahuasca in a man with bipolar disorder, case report', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4338113/' }, { t: 'ICEERS 2023, yagé in Colombia: no law allows or bans it', u: 'https://www.iceers.org/en/articles/reports/colombia-yage-territory/' }, { t: 'US Supreme Court 2006, Gonzales v. O Centro Espirita (UDV)', u: 'https://supreme.justia.com/cases/federal/us/546/418/' }] },
 
   { id: 'fmt', name: 'FMT course (Taymount)', cat: 'microbiome', setting: 'clinic', freq: 'total', n: 8, weeks: 2, stage: 'push',
     tags: ['Microbiome diversity', 'Gut', 'Immune'],
@@ -1463,7 +1547,24 @@ const D = [
     how: 'Dried urine strips at home.', when: 'Baseline, then as needed on BHRT.',
     consider: ['bhrt'], people: ['friedman'], flags: ['hormones'] },
 
-  // Mind & spirit
+  // Spirit & trauma
+  { id: 'dx-spirit', name: 'Spirit and trauma intake', cat: 'mind', core: true,
+    tags: ['Childhood', 'Parents', 'Relationships', 'Trauma', 'Sensitive nervous system'],
+    sum: 'A questionnaire at home, then a 30-minute conversation about the past and how sensitive the nervous system is.',
+    body: `Two parts. First the questionnaire. Then a 30-minute conversation that goes through the answers and the six topics below.
+
+The ACE score is a count, not a diagnosis. Its own authors built it to research groups, not to screen one person, and adult memories of childhood match childhood records only loosely. Use it to open the conversation. Ask about good childhood experiences too: they protect at every ACE level.
+
+The HSP score answers the sensitive nervous system question. A mean above 4.66 on the 27-item scale is the high group, about 1 in 3 adults. The authors call this cutoff preliminary. It is a trait, about half heritable, so it is not a score to push down. It changes which modules fit: tick Sensitive nervous system in the profile.
+
+No validated interview covers these topics in 30 minutes. The best known, the Adult Attachment Interview, takes 1 to 1.5 hours and needs a trained coder. So the conversation is our own guide, not a scored instrument.`,
+    lists: [
+      { title: 'Questionnaire', rows: [['Adverse childhood experiences: 10 yes or no items, score 0 to 10. Free to use.', 'ACE'], ['Positive childhood experiences: 7 items.', 'PCE'], ['Highly sensitive person scale: 27 items, each rated 1 to 7, scored as the mean. Copyrighted: download it from sensitivityresearch.com after a free sign-up.', 'HSP'], ['Optional. Body Perception Questionnaire, short form: body awareness and autonomic reactivity. Free for clinical use.', 'BPQ']] },
+      { title: 'The 30-minute conversation', rows: [['Childhood: what home felt like.', '1'], ['What has always really bothered them.', '2'], ['Parents: each parent, then and now.', '3'], ['Relationships: partners, friends, patterns that repeat.', '4'], ['What feels unresolved from the past.', '5'], ['Sensitive nervous system or not: noise, light, crowds, other people\u2019s moods, startle, sleep.', '6']] },
+    ],
+    how: 'Questionnaire at home, then a 30-minute conversation in person or by video.', when: 'Baseline, then yearly.',
+    consider: ['mate', 'fascia', 'primal-trust', 'qigong', 'meditation', 'breathwork', 'plant-medicine'], people: ['grieder'], flags: ['trauma', 'sensitive'],
+    src: [{ t: 'Felitti 1998, the original ACE study, Am J Prev Med', u: 'https://pubmed.ncbi.nlm.nih.gov/9635069/' }, { t: 'CDC, about the CDC-Kaiser ACE Study: questionnaires not copyrighted', u: 'https://www.cdc.gov/violenceprevention/aces/about.html' }, { t: 'Anda 2020, the ACE score was built to research, not to screen', u: 'https://pubmed.ncbi.nlm.nih.gov/32222260/' }, { t: 'Baldwin 2019, adult recall against childhood records, JAMA Psychiatry', u: 'https://pubmed.ncbi.nlm.nih.gov/30892562/' }, { t: 'Bethell 2019, positive childhood experiences, JAMA Pediatrics', u: 'https://pubmed.ncbi.nlm.nih.gov/31498386/' }, { t: 'Aron and Aron 1997, the HSP scale, J Pers Soc Psychol', u: 'https://pubmed.ncbi.nlm.nih.gov/9248053/' }, { t: 'Lionetti 2018, three sensitivity groups and cutoffs, Transl Psychiatry', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5802697/' }, { t: 'Assary 2021, sensitivity is about half heritable, twin study', u: 'https://pubmed.ncbi.nlm.nih.gov/32488124/' }, { t: 'Sensitivity research group, the HSP scales to download', u: 'https://sensitivityresearch.com/research/sensitivity-measures/' }, { t: 'Cabrera 2018, Body Perception Questionnaire short form', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6877116/' }, { t: 'Consortium for Trauma Science, BPQ free for clinical use', u: 'https://www.traumascience.org/assessment-tools-overview' }, { t: 'Nivison 2024, the Adult Attachment Interview and its length', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11147134/' }] },
   { id: 'dx-bp', name: 'Home blood pressure', cat: 'mind', core: true,
     tags: ['Blood pressure', 'Stress', 'Heart'],
     sum: 'Morning and evening readings at home for 7 days.',
@@ -1949,7 +2050,7 @@ function makePlan({ person = 'Me', start = nextMonday(), year = 1, template = 'f
   return p;
 }
 function seed() {
-  S = { v: 14, current: null, plans: [], people: PEOPLE.map(x => ({ notes: '', ...clone(x) })), edits: {}, custom: [] };
+  S = { v: 15, current: null, plans: [], people: PEOPLE.map(x => ({ notes: '', ...clone(x) })), edits: {}, custom: [] };
   rebuildLib();
   const p = makePlan();
   S.plans.push(p); S.current = p.id;
@@ -2057,6 +2158,12 @@ function normalize(st) {
       if (seed.notes && !x.notes) x.notes = seed.notes;
     }
     st.v = 14;
+  }
+  if ((+st.v || 1) < 15) {
+    // Mind & spirit became Spirit & trauma: a new core intake and new network people.
+    for (const id of ['kaczor', 'pacha', 'mate', 'primaltrust']) if (!st.people.some(x => x.id === id)) st.people.push({ notes: '', ...clone(PEOPLE.find(x => x.id === id)) });
+    for (const p of st.plans) if (!p.dx['dx-spirit']) p.dx['dx-spirit'] = { on: true, status: 'todo', date: '', notes: '' };
+    st.v = 15;
   }
   if (!st.plans.some(p => p.id === st.current)) st.current = st.plans[0].id;
   return st;
@@ -2224,6 +2331,7 @@ function aboutHTML(e, opts = {}) {
   if (e.combine) kv.push(['Fits with', esc(e.combine)]);
   if (rules.length) kv.push(['Sequencing', [...new Set(rules.map(r => r.text))].map(esc).join('<br>')]);
   if (e.contra && e.contra.length) kv.push(['Safety flags', `<span class="chips">${e.contra.map(c => `<span class="tag">${esc(FLAG[c] ? FLAG[c].short : c)}</span>`).join('')}</span>`]);
+  if (e.src && e.src.length) kv.push(['Sources', `<ul class="srcs">${e.src.map(r => `<li><a class="lnk" href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)}</a></li>`).join('')}</ul>`]);
   if (!opts.noConsider && e.consider && e.consider.length) kv.push(['If a finding', `<span class="chips">${e.consider.map(E).filter(Boolean).map(t => `<button class="tag" data-act="lib-goto" data-id="${t.id}">${esc(t.name)}</button>`).join('')}</span>`]);
   const prose = `${e.body ? e.body.split(/\n\s*\n/).map(t => `<p>${esc(t.trim())}</p>`).join('') : ''}`
     + `${e.recipe ? `<h4>Recipe, full-strength daily amounts</h4><dl class="kv recipe">${e.recipe.map(([a, b]) => `<dt>${esc(b)}</dt><dd>${esc(a)}</dd>`).join('')}</dl>` : ''}`
@@ -2285,7 +2393,7 @@ function vMethod() {
   </div>`;
 }
 function phaseSVG(p) {
-  const B = [['fn', 'Blood and metabolic workup'], ['fn', 'Hormones, adrenals and stress'], ['fd', 'Pathogens, dental and sinus'], ['fd', 'Gut microbiome'], ['fd', 'Toxins and home'], ['fd', 'Detox genes and drainage'], ['op', 'Brain map (qEEG)'], ['nt', 'Optional: whole genome']];
+  const B = [['fn', 'Blood and metabolic workup'], ['fn', 'Hormones and adrenals'], ['fd', 'Spirit and trauma intake'], ['fd', 'Pathogens, dental and sinus'], ['fd', 'Gut microbiome'], ['fd', 'Toxins and home'], ['fd', 'Detox genes and drainage'], ['op', 'Brain map (qEEG)'], ['nt', 'Optional: whole genome']];
   const G = [['VO2max', 'rising'], ['Inflammation', 'falling'], ['Lipid oxidation', 'falling'], ['Gut diversity', 'rising'], ['Pathogen load', 'falling'], ['Detox quotient', 'rising']];
   const node = (x, y, label, dark) => `<g class="node${dark ? ' dark' : ''}"><rect x="${x - 44}" y="${y - 17}" width="88" height="34" rx="17"/><text x="${x}" y="${y + 5}" text-anchor="middle">${label}</text></g>`;
   return `<svg class="phase" viewBox="0 0 1040 330" role="img" aria-labelledby="ph-t ph-d">
@@ -2298,7 +2406,7 @@ function phaseSVG(p) {
   <rect x="1" y="20" width="290" height="290" rx="14" fill="#fff" stroke="#D5D8DE"/>
   <text x="28" y="60" class="t1">Discover</text>
   <text x="28" y="84" class="t3">Phase 1, once at the start</text>
-  ${B.map((b, i) => `<circle cx="34" cy="${120 + i * 23}" r="4.5" fill="${LCOL[b[0]]}"/><text x="48" y="${125 + i * 23}" class="t2">${b[1]}</text>`).join('')}
+  ${B.map((b, i) => `<circle cx="34" cy="${116 + i * 21}" r="4.5" fill="${LCOL[b[0]]}"/><text x="48" y="${121 + i * 21}" class="t2">${b[1]}</text>`).join('')}
   <path d="M300 165H452" fill="none" stroke="#1F2329" stroke-width="1.5" marker-end="url(#ahk)"/>
   <text x="376" y="153" text-anchor="middle" class="t3">Findings set the plan</text>
   <circle cx="610" cy="165" r="105" fill="none" stroke="#F1F2F4" stroke-width="24"/>
@@ -2340,7 +2448,7 @@ function methodAcc(p) {
       <li><b>Gut.</b> Shotgun stool sequencing with functional markers.</li>
       <li><b>Toxins and home.</b> Metal provocation, total tox burden and an ERMI test of the home.</li>
       <li><b>Detox and drainage.</b> Detox and methylation genes, Metabolomix, SpectraCell micronutrients, TOXDetect, and the osteopathic assessment with its drainage score. Together they set the detox quotient, which is still an early draft.</li>
-      <li><b>Mind and stress.</b> Home blood pressure and a 5-point saliva cortisol curve, read with the adrenal hormones.</li>
+      <li><b>Spirit and trauma.</b> A questionnaire and a 30-minute conversation: childhood, parents, relationships, what still bothers them or feels unresolved, and whether the nervous system is sensitive. Also home blood pressure and a 5-point saliva cortisol curve.</li>
       <li><b>Brain.</b> qEEG map.</li>
       <li><b>Optional.</b> Whole-genome sequencing and an epigenetic clock.</li>
       <li><b>Complex illness check.</b> High inflammation markers such as hs-CRP, active latent infections and symptoms together call for a complex illness protocol first. This tool is for longevity protocols.</li></ul>
@@ -2349,7 +2457,7 @@ function methodAcc(p) {
       <li>Frequencies: daily, weekdays, a set number of times a week (for example ozone IV and the PK protocol twice a week at a clinic), every few weeks, a set number of sessions, or once.</li>
       <li>Recheck every ${p.cadence} weeks: the core metabolic panel, TOXDetect, plus the markers the doctor picks. The micronutrient test runs twice a year. Both update the detox quotient.</li>
       <li>Weak detox genes or a low detox quotient call for more detox work: sauna, lymph drainage, osteopathy, binders.</li>
-      <li>The mind and spirit routine runs daily all year: sunrise light, grounding, a quiet practice and yoga.</li>
+      <li>The spirit routine runs daily all year: sunrise light, grounding, meditation and yoga. The intake picks the deeper work: Gabor Maté’s teachings, fascia work, qigong, Primal Trust, breathwork or plant medicine.</li>
       <li>Each recheck ends with a decision: continue or adjust.</li></ul>
       <p><a class="lnk" href="#plan">Open the year plan</a></p>`),
     d('Marker goals', `<p>The standard set for longevity clients: VO2max, an inflammation marker from the OAT or Theriome, lipid oxidation, gut bacterial diversity, overall pathogen load (our own score from the pathogen tests), glucose stability from a CGM, the detox quotient (our own score, early draft v0.1, not yet calibrated) and the TOXDetect load. hs-CRP is a complex illness screen, not a longevity default.</p><p>Each tracked marker has a written goal, for example VO2max rising or glucose variability under 20 %. Star the markers that decide progress.</p><p>At a recheck, the page suggests to continue when every starred marker is on target or improving, and to adjust when one is off target. The doctor makes the final call.</p><p><a class="lnk" href="#markers">Open markers</a></p>`),
